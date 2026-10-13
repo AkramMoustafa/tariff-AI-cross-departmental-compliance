@@ -52,11 +52,11 @@ export default function PricingSection() {
       productKey: "essential_free",
       monthlyPrice: 0,
       yearlyPrice: 0,
-      description: "Perfect for exploring compliance capabilities",
+      description: "Try the landed-cost calculator free",
       features: [
-        "Up to 10 tariff calculations",
-        "HS code validation & lookup",
-        "Basic compliance dashboard",
+        "Up to 10 landed-cost calculations",
+        "AI HS code classification",
+        "Section 301 breakdown",
         "Email support",
       ],
       highlighted: false,
@@ -67,11 +67,11 @@ export default function PricingSection() {
       productKey: "perform",
       monthlyPrice: 6,
       yearlyPrice: 57.6,
-      description: "Advanced tools for growing compliance teams",
+      description: "For teams that approve POs every week",
       features: [
-        "Up to 50 suppliers screened",
-        "Unlimited tariff calculations",
-        "Detailed breakdowns (232/301)",
+        "Unlimited landed-cost calculations",
+        "Saved HS code library",
+        "Detailed duty breakdowns (232/301)",
         "PDF & CSV exports",
         "Priority support",
       ],
@@ -82,11 +82,11 @@ export default function PricingSection() {
       name: "Enterprise",
       productKey: "enterprise_custom",
       price: "Custom",
-      description: "Tailored solutions for complex global supply chains",
+      description: "Tailored landed-cost workflows for complex importers",
       features: [
-        "Unlimited suppliers & users",
-        "Custom dashboards & workflows",
-        "Automated audit trails",
+        "Unlimited users",
+        "Custom workflows & exports",
+        "Audit-ready duty records",
         "Dedicated account manager",
         "API integrations (ERP, Cloud)",
       ],
@@ -112,7 +112,7 @@ export default function PricingSection() {
     if (productKey === "enterprise_custom") {
       handleContactSales(
         "Enterprise Plan Inquiry",
-        `Hello Sales Team,\n\nI'm interested in the Enterprise plan.\n\nCompany Name:\nEstimated suppliers:\nEstimated users:\nUse case:\n\nBest regards,`
+        `Hello Sales Team,\n\nI'm interested in the Enterprise plan.\n\nCompany Name:\nMonthly PO volume:\nEstimated users:\nUse case:\n\nBest regards,`
       );
       return;
     }
@@ -196,7 +196,7 @@ export default function PricingSection() {
               fontFamily: "'Montserrat', sans-serif",
             }}
           >
-            Start free and expand as your trade volume grows. Every plan is built to reduce manual work, lower risk, and pay for itself in time and duty savings.
+            Start free and expand as your import volume grows. Every plan is built to pay for itself in duty savings.
           </Typography>
 
           {/* Billing cycle toggle */}

@@ -204,7 +204,7 @@ useEffect(() => {
                                 mx: "auto",
                             }}
                         >
-                            Turn delay risk into cost savings—before it’s too late.
+                            Know your real landed cost before you approve the PO.
                         </Typography>
                     </MotionBox>
 
@@ -225,7 +225,7 @@ useEffect(() => {
                                 mb: { xs: 5, md: 8 },
                             }}
                         >
-                            Validate every purchase order against tariffs, sanctions, and global trade rules before approval.
+                            Classify HS codes and calculate duties, Section 301, and total landed cost in seconds — before the PO is signed.
                         </Typography>
                     </MotionBox>
 
@@ -282,7 +282,7 @@ useEffect(() => {
       fontWeight: 500,
     }}
   >
-    Route detected: US → EU
+    HS 8471.30 · Origin CN → US
   </MotionBox>
 )}
     <MotionBox
@@ -304,7 +304,7 @@ useEffect(() => {
     border: "1px solid rgba(255,255,255,0.1)",
   }}
 >
-  {step === 4 ? "✔ Approved" : "Validating tariffs..."}
+  {step === 4 ? "✔ Landed cost ready" : "Calculating duties..."}
 </MotionBox>
 </Box>
                             </Box>

@@ -5,7 +5,9 @@ import GavelIcon from "@mui/icons-material/Gavel";
 import AssignmentIndIcon from "@mui/icons-material/AssignmentInd";
 import ReceiptLongIcon from "@mui/icons-material/ReceiptLong";
 import LocalShippingIcon from "@mui/icons-material/LocalShipping";
+import FactCheckIcon from "@mui/icons-material/FactCheck";
 import { useNavigate, useLocation } from "react-router-dom";
+import { SHOW_ADVANCED } from "@/featureFlags";
 
 export default function Sidebar() {
   return (
@@ -40,17 +42,29 @@ export default function Sidebar() {
     to="/tariffs"
   />
 
-  <NavItem
-    icon={<AssignmentIndIcon />}
-    label="Supplier Risk"
-    to="/suppliers"
-  />
+  {SHOW_ADVANCED && (
+    <NavItem
+      icon={<AssignmentIndIcon />}
+      label="Supplier Risk"
+      to="/suppliers"
+    />
+  )}
 
-  <NavItem
-    icon={<ReceiptLongIcon />}
-    label="po"
-    to="/po"
-  />
+  {SHOW_ADVANCED && (
+    <NavItem
+      icon={<ReceiptLongIcon />}
+      label="po"
+      to="/po"
+    />
+  )}
+
+  {SHOW_ADVANCED && (
+    <NavItem
+      icon={<FactCheckIcon />}
+      label="Analyze"
+      to="/analyze"
+    />
+  )}
 </Stack>
 
       {/* ROADMAP */}
