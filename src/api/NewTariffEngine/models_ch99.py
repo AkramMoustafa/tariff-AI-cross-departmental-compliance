@@ -7,6 +7,7 @@ This module only defines the ORM mapping — it does NOT run DDL (migration owns
 Covers Section 301, 232, 201, reciprocal tariffs, and future Chapter 99 authorities.
 """
 from sqlalchemy import (
+    Boolean,
     Column,
     Integer,
     String,
@@ -95,4 +96,48 @@ class Chapter99Provision(Base):
             f"<Chapter99Provision(code={self.chapter99_code!r}, "
             f"authority={self.authority!r}, rate={self.additional_rate}, "
             f"effective={self.effective_date})>"
+        )
+
+
+class Chapter99HsScope(Base):
+    """
+    Links a Chapter 99 provision to one specific HS code in its real scope.
+
+    Only needed when a provision's hs_scope is ['ALL'] or references a U.S.
+    note by name — the LIST provisions with their own hs_scope arrays are
+    already resolved and do not need rows here.
+    """
+    __tablename__ = "chapter99_hs_scope"
+
+    id = Column(Integer, primary_key=True)
+
+    chapter99_code = Column(String(16), nullable=False)
+    hs_code = Column(String(32), nullable=False)
+    included = Column(Boolean, nullable=False, server_default="true")
+
+    source_note = Column(String(64), nullable=True)
+    source_pdf = Column(String(256), nullable=False)
+    source_pages = Column(ARRAY(Integer), nullable=False)
+
+    extracted_at = Column(TIMESTAMP, server_default=func.now())
+    extracted_by = Column(String(32), server_default="regex")
+
+    reviewed_by = Column(String(64), nullable=True)
+    reviewed_at = Column(TIMESTAMP, nullable=True)
+
+    __table_args__ = (
+        UniqueConstraint("chapter99_code", "hs_code", name="uq_ch99_scope"),
+        CheckConstraint(
+            "extracted_by IN ('regex', 'llm', 'human_override')",
+            name="chk_ch99_scope_extracted_by",
+        ),
+        Index("idx_ch99_scope_code", "chapter99_code"),
+        Index("idx_ch99_scope_hs", "hs_code"),
+        Index("idx_ch99_scope_hs_included", "hs_code", "included"),
+    )
+
+    def __repr__(self) -> str:
+        return (
+            f"<Chapter99HsScope(code={self.chapter99_code!r}, "
+            f"hs={self.hs_code!r}, included={self.included})>"
         )

@@ -36,6 +36,24 @@ def _hs_variants(hs_code: str) -> list[str]:
     return sorted(variants)
 
 
+def _hs_scope_variants(hs_code: str) -> list[str]:
+    """
+    Variants to look up in chapter99_hs_scope. Narrower than _hs_variants:
+    excludes 'ALL' and bare chapter numbers because scope rows are specific
+    HS codes (6-10 digits with dots as they appear in U.S. notes).
+    """
+    hs = (hs_code or "").strip()
+    if not hs:
+        return []
+    variants = {hs}
+    for cut in (10, 8, 7, 6):
+        if len(hs) >= cut:
+            candidate = hs[:cut]
+            if not candidate.endswith("."):
+                variants.add(candidate)
+    return sorted(variants)
+
+
 def get_applicable_chapter99_duties(
     hs_code: str,
     origin_country: str,
@@ -75,36 +93,54 @@ def get_applicable_chapter99_duties(
     if not hs_vars or not origin:
         return []
 
-    free_filter = "" if not primary_only else "AND rate_type != 'FREE'"
+    free_filter = "" if not primary_only else "AND p.rate_type != 'FREE'"
+    hs_scope_vars = _hs_scope_variants(hs_code)
 
     # DISTINCT ON (chapter99_code) + ORDER BY code, effective_date DESC
-    # picks the latest valid version per code. We then wrap the result in a
-    # subquery so the outer ORDER BY can control display order.
+    # picks the latest valid version per code.
+    #
+    # The "resolved HS scope" subclause gates provisions whose hs_scope is a
+    # placeholder like ['ALL'] because the real list lives in a U.S. note.
+    # If chapter99_hs_scope has rows for the code, we require the queried HS
+    # to be in them. Provisions without resolved rows fall back to the raw
+    # hs_scope match (so partially-ingested data degrades gracefully).
     sql = text(f"""
         SELECT * FROM (
-            SELECT DISTINCT ON (chapter99_code)
-                chapter99_code,
-                authority,
-                additional_rate,
-                rate_type,
-                specific_rate_json,
-                effective_date,
-                effective_date_source,
-                expires_date,
-                exceptions_json,
-                legal_description,
-                source_pdf,
-                source_pages,
-                hs_scope,
-                hs_scope_type,
-                origin_scope
-            FROM chapter99_provisions
-            WHERE hs_scope && :hs_vars
-              AND (origin_scope && ARRAY[:origin]::text[] OR 'ALL' = ANY(origin_scope))
-              AND effective_date <= :on_date
-              AND (expires_date IS NULL OR expires_date > :on_date)
+            SELECT DISTINCT ON (p.chapter99_code)
+                p.chapter99_code,
+                p.authority,
+                p.additional_rate,
+                p.rate_type,
+                p.specific_rate_json,
+                p.effective_date,
+                p.effective_date_source,
+                p.expires_date,
+                p.exceptions_json,
+                p.legal_description,
+                p.source_pdf,
+                p.source_pages,
+                p.hs_scope,
+                p.hs_scope_type,
+                p.origin_scope
+            FROM chapter99_provisions p
+            WHERE p.hs_scope && :hs_vars
+              AND (p.origin_scope && ARRAY[:origin]::text[] OR 'ALL' = ANY(p.origin_scope))
+              AND p.effective_date <= :on_date
+              AND (p.expires_date IS NULL OR p.expires_date > :on_date)
               {free_filter}
-            ORDER BY chapter99_code, effective_date DESC
+              AND (
+                NOT EXISTS (
+                    SELECT 1 FROM chapter99_hs_scope s
+                    WHERE s.chapter99_code = p.chapter99_code
+                )
+                OR EXISTS (
+                    SELECT 1 FROM chapter99_hs_scope s
+                    WHERE s.chapter99_code = p.chapter99_code
+                      AND s.included = TRUE
+                      AND s.hs_code = ANY(:hs_scope_vars)
+                )
+              )
+            ORDER BY p.chapter99_code, p.effective_date DESC
         ) latest
         ORDER BY
             CASE authority
@@ -121,6 +157,7 @@ def get_applicable_chapter99_duties(
     with engine.connect() as conn:
         rows = conn.execute(sql, {
             "hs_vars": hs_vars,
+            "hs_scope_vars": hs_scope_vars or [""],  # non-empty to satisfy ANY()
             "origin": origin,
             "on_date": on_date,
         }).mappings().all()
