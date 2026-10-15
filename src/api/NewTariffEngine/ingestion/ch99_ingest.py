@@ -308,22 +308,37 @@ def write_changelog(
 # Commit (write path)
 # ─────────────────────────────────────────────────────────────────────────────
 
+def _sanitize(value):
+    """
+    Strip Postgres-illegal null bytes from any string, recursively through
+    dicts and lists. USITC PDFs occasionally embed \\u0000 (e.g. "315 cm\\x00")
+    which Postgres TEXT/JSONB columns reject.
+    """
+    if isinstance(value, str):
+        return value.replace("\x00", "")
+    if isinstance(value, list):
+        return [_sanitize(v) for v in value]
+    if isinstance(value, dict):
+        return {k: _sanitize(v) for k, v in value.items()}
+    return value
+
+
 def _dict_to_row_kwargs(p: dict) -> dict:
     """Shape a JSON provision for DbProvision() construction."""
     return {
         "chapter99_code": p["chapter99_code"],
         "authority": p["authority"],
-        "hs_scope": list(p.get("hs_scope") or []),
+        "hs_scope": _sanitize(list(p.get("hs_scope") or [])),
         "hs_scope_type": p["hs_scope_type"],
-        "origin_scope": list(p.get("origin_scope") or []),
+        "origin_scope": _sanitize(list(p.get("origin_scope") or [])),
         "additional_rate": p.get("additional_rate"),
         "rate_type": p["rate_type"],
-        "specific_rate_json": p.get("specific_rate_json"),
+        "specific_rate_json": _sanitize(p.get("specific_rate_json")),
         "effective_date": p["effective_date"],
         "effective_date_source": p.get("effective_date_source", "explicit"),
         "expires_date": p.get("expires_date"),
-        "exceptions_json": p.get("exceptions_json"),
-        "legal_description": p["legal_description"],
+        "exceptions_json": _sanitize(p.get("exceptions_json")),
+        "legal_description": _sanitize(p["legal_description"]),
         "source_pdf": p["source_pdf"],
         "source_pages": list(p.get("source_pages") or []),
     }
@@ -338,7 +353,7 @@ def apply_changes(session: Session, diff: dict) -> None:
 
     # UPDATE modified
     for mod in diff["modified"]:
-        new = mod["new"]
+        new = _sanitize(mod["new"])
         existing = session.get(DbProvision, mod["existing_id"])
         if existing is None:
             # Shouldn't happen — row was present at diff time. Log & skip.
