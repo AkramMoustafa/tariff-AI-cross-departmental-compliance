@@ -1,5 +1,6 @@
 from sqlalchemy import create_engine, text
 import os
+from datetime import date
 from src.api.NewTariffEngine.calctor_service import calculate_total_duty_payable
 from src.api.NewTariffEngine.tariff_service import get_tariff_api
 DATABASE_URL = os.getenv("DATABASE_URL")
@@ -7,6 +8,176 @@ if not DATABASE_URL:
     raise RuntimeError("DATABASE_URL is not set")
 
 engine = create_engine(DATABASE_URL, pool_pre_ping=True)
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Chapter 99 — generalized query over the new chapter99_provisions table
+# ─────────────────────────────────────────────────────────────────────────────
+
+def _hs_variants(hs_code: str) -> list[str]:
+    """
+    Build the list of dotted HS prefixes that could appear in a provision's
+    hs_scope array. We include every granularity so a 10-digit input HS
+    matches an 8-digit, 6-digit, 4-digit, or chapter-level scope.
+    """
+    hs = (hs_code or "").strip()
+    if not hs:
+        return []
+    # Keep dots: provisions store codes as they appeared in the PDF, with dots.
+    variants = {hs}
+    for cut in (10, 8, 7, 6, 5, 4):
+        if len(hs) >= cut:
+            variants.add(hs[:cut])
+    # Chapter (first 2 digits before any dot).
+    chapter = hs.split(".", 1)[0][:2]
+    if chapter:
+        variants.add(chapter)
+    variants.add("ALL")
+    return sorted(variants)
+
+
+def get_applicable_chapter99_duties(
+    hs_code: str,
+    origin_country: str,
+    on_date: date | None = None,
+    *,
+    primary_only: bool = False,
+) -> list[dict]:
+    """
+    Return every Chapter 99 provision in chapter99_provisions that applies to
+    this (hs_code, origin_country, on_date) tuple.
+
+    Matching rules:
+      - hs_scope matches if any prefix of hs_code (down to the 2-digit chapter)
+        is present in the provision's hs_scope array, or if the array contains
+        'ALL'.
+      - origin_scope matches if origin_country is in origin_scope, or if the
+        array contains 'ALL'.
+      - effective_date <= on_date AND (expires_date IS NULL OR expires_date > on_date).
+
+    Point-in-time dedup: when the DB has multiple rows for the same
+    chapter99_code with different effective_dates (common for historical USTR
+    List revisions), only the LATEST effective_date <= on_date is returned.
+    This prevents inflated totals from stacking historical snapshots.
+
+    Args:
+      primary_only: if True, filter out rate_type='FREE' rows. Use this when
+        summing a duty (FREE provisions are exemption riders, not duties).
+        Default False — callers get the full picture for transparency.
+
+    Returns a list of dicts (possibly empty). Multiple provisions can apply —
+    Section 301, Section 232, IEEPA, and Section 201 stack independently.
+    """
+    on_date = on_date or date.today()
+    origin = (origin_country or "").strip().upper()
+    hs_vars = _hs_variants(hs_code)
+
+    if not hs_vars or not origin:
+        return []
+
+    free_filter = "" if not primary_only else "AND rate_type != 'FREE'"
+
+    # DISTINCT ON (chapter99_code) + ORDER BY code, effective_date DESC
+    # picks the latest valid version per code. We then wrap the result in a
+    # subquery so the outer ORDER BY can control display order.
+    sql = text(f"""
+        SELECT * FROM (
+            SELECT DISTINCT ON (chapter99_code)
+                chapter99_code,
+                authority,
+                additional_rate,
+                rate_type,
+                specific_rate_json,
+                effective_date,
+                effective_date_source,
+                expires_date,
+                exceptions_json,
+                legal_description,
+                source_pdf,
+                source_pages,
+                hs_scope,
+                hs_scope_type,
+                origin_scope
+            FROM chapter99_provisions
+            WHERE hs_scope && :hs_vars
+              AND (origin_scope && ARRAY[:origin]::text[] OR 'ALL' = ANY(origin_scope))
+              AND effective_date <= :on_date
+              AND (expires_date IS NULL OR expires_date > :on_date)
+              {free_filter}
+            ORDER BY chapter99_code, effective_date DESC
+        ) latest
+        ORDER BY
+            CASE authority
+                WHEN 'SECTION_301' THEN 1
+                WHEN 'SECTION_232' THEN 2
+                WHEN 'SECTION_201' THEN 3
+                WHEN 'IEEPA'       THEN 4
+                WHEN 'RECIPROCAL'  THEN 5
+                ELSE 9
+            END,
+            chapter99_code
+    """)
+
+    with engine.connect() as conn:
+        rows = conn.execute(sql, {
+            "hs_vars": hs_vars,
+            "origin": origin,
+            "on_date": on_date,
+        }).mappings().all()
+
+    return [dict(r) for r in rows]
+
+
+def sum_chapter99_ad_valorem(provisions: list[dict]) -> dict:
+    """
+    Sum ad-valorem rates across applicable Chapter 99 provisions. Non-ad-valorem
+    rate types (SPECIFIC, COMPOUND) are reported separately so callers can
+    surface them without silently rolling them into a percentage.
+
+    Returns:
+      {
+        "total_ad_valorem_percent": 50.0,
+        "contributions": [
+          {"chapter99_code": "9903.88.03", "authority": "SECTION_301", "rate": 25.0},
+          {"chapter99_code": "9903.01.20", "authority": "IEEPA",       "rate": 25.0},
+        ],
+        "non_ad_valorem": [
+          {"chapter99_code": "9903.XX.XX", "rate_type": "SPECIFIC", "specific_rate_json": {...}},
+        ],
+      }
+    """
+    total = 0.0
+    contributions: list[dict] = []
+    non_av: list[dict] = []
+    for p in provisions:
+        if p.get("rate_type") == "AD_VALOREM" and p.get("additional_rate") is not None:
+            rate = float(p["additional_rate"])
+            total += rate
+            contributions.append({
+                "chapter99_code": p["chapter99_code"],
+                "authority": p["authority"],
+                "rate": rate,
+            })
+        elif p.get("rate_type") == "FREE":
+            # Explicit exemption; contributes 0% — surface it so callers see why.
+            contributions.append({
+                "chapter99_code": p["chapter99_code"],
+                "authority": p["authority"],
+                "rate": 0.0,
+            })
+        elif p.get("rate_type") in ("SPECIFIC", "COMPOUND"):
+            non_av.append({
+                "chapter99_code": p["chapter99_code"],
+                "authority": p["authority"],
+                "rate_type": p["rate_type"],
+                "specific_rate_json": p.get("specific_rate_json"),
+            })
+
+    return {
+        "total_ad_valorem_percent": total,
+        "contributions": contributions,
+        "non_ad_valorem": non_av,
+    }
 
 def normalize_hs(hs: str) -> str:
     """Remove dots and whitespace from HS code"""
@@ -61,77 +232,43 @@ def parse_ad_valorem_rate(rate) -> float:
 
 def is_subject_to_section301(hs_code: str, origin_country: str) -> bool:
     """
-    Section 301 applies if:
-    - Origin = China
-    - 8-digit HTSUS code is listed in scope table
+    True iff a SECTION_301 Chapter 99 provision applies to this (hs, origin, today).
+
+    Thin wrapper over get_applicable_chapter99_duties — the generalized query
+    on the new chapter99_provisions table — filtered to Section 301 authority.
+    Backward-compatible with legacy callers.
     """
-    origin_country = origin_country.upper()
-    if origin_country != "CN":
-        return False
-
-    hs_8 = get_8_digit_hts(hs_code)
-
-    sql = text("""
-        SELECT 1
-        FROM section301_scope
-        WHERE REPLACE("HTS_Code", '.', '') LIKE :hs || '%'
-        LIMIT 1
-    """)
-
-    with engine.connect() as conn:
-        row = conn.execute(sql, {"hs": hs_8}).first()
-
-    return row is not None
+    for p in get_applicable_chapter99_duties(hs_code, origin_country):
+        if p.get("authority") == "SECTION_301":
+            return True
+    return False
 
 
 def get_section301_duty(hs_code: str, origin_country: str) -> dict | None:
     """
-    Returns Section 301 Chapter 99 duty info if applicable
+    Return the first applicable Section 301 provision in the legacy dict shape:
+        {
+          "applies": True,
+          "chapter_99_code": "9903.88.03",
+          "additional_duties_text": "25.0%",     # free-text for parse_ad_valorem_rate
+          "legal_description": "...",
+        }
+    Returns None if no Section 301 provision applies.
+
+    Backward-compatible with tariff_route.py and the legacy calculator path.
     """
-    origin_country = origin_country.upper()
-    hs_8 = get_8_digit_hts(hs_code)
-
-    if not is_subject_to_section301(hs_8, origin_country):
-        return None
-
-    scope_sql = text("""
-        SELECT "Chapter99_Code"
-        FROM section301_scope
-        WHERE REPLACE("HTS_Code", '.', '') LIKE :hs || '%'
-        ORDER BY LENGTH("HTS_Code") DESC
-        LIMIT 1
-    """)
-
-    with engine.connect() as conn:
-        scope_row = conn.execute(scope_sql, {"hs": hs_8}).first()
-
-    if not scope_row:
-        return None
-
-    chapter99_code = scope_row.Chapter99_Code
-
-    chapter99_sql = text("""
-        SELECT
-            "HTS Number" AS chapter_99_code,
-            "Description" AS description,
-            "General Rate of Duty" AS additional_duties
-        FROM section301_chapter99
-        WHERE "HTS Number" = :code
-        LIMIT 1
-    """)
-
-    with engine.connect() as conn:
-        row = conn.execute(chapter99_sql, {"code": chapter99_code}).first()
-
-    if not row:
-        return None
-
-    return {
-        "applies": True,
-        "chapter_99_code": row.chapter_99_code,
-        "additional_duties_text": row.additional_duties,
-        "legal_description": row.description
-    }
+    for p in get_applicable_chapter99_duties(hs_code, origin_country):
+        if p.get("authority") != "SECTION_301":
+            continue
+        rate = p.get("additional_rate")
+        rate_text = f"{float(rate)}%" if rate is not None else "Free"
+        return {
+            "applies": True,
+            "chapter_99_code": p["chapter99_code"],
+            "additional_duties_text": rate_text,
+            "legal_description": p.get("legal_description", ""),
+        }
+    return None
 
 
 
