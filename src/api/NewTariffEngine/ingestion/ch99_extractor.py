@@ -118,14 +118,31 @@ Return a Chapter99Page object. Do not invent fields. If a value is not in the so
 - If the provision describes a numeric range of HS codes, set hs_scope = ["8471.00-8471.99"] and hs_scope_type = "RANGE".
 
 == authority classification ==
-Use the Chapter 99 code prefix to pick authority:
-- 9903.88.xx                      -> "SECTION_301"       (China retaliatory)
-- 9903.76.xx, 9903.80.xx, 9903.81.xx -> "SECTION_232"    (steel/aluminum/autos)
-- 9903.01.xx, 9903.02.xx          -> "IEEPA"             (national-emergency / reciprocal / fentanyl)
-- 9903.90.xx through 9903.99.xx   -> "SECTION_201"       (safeguards)
-- any other 9903.xx that cites IEEPA / national emergency in legal text -> "IEEPA"
-- anything you cannot confidently classify -> "OTHER"
-Do not guess SECTION_301 just because China is in the origin.
+Classify by LEGAL TEXT first, then fall back to code prefix:
+
+Legal-text signals (strongest — use these if present):
+- "Section 301" / "USTR" / "Trade Representative" / "List 1/2/3/4A" -> "SECTION_301"
+- "Section 232" / "steel" / "aluminum" / "automobile parts" / "copper"
+    + "national security" or "Proclamation" by President -> "SECTION_232"
+- "Section 201" / "safeguard" / "serious injury" -> "SECTION_201"
+- "IEEPA" / "International Emergency Economic Powers Act"
+    / "national emergency" / "reciprocal tariff" / "fentanyl" -> "IEEPA"
+
+Code-prefix fallback (if legal text is ambiguous):
+- 9903.88.xx                               -> "SECTION_301"
+- 9903.76.xx, 9903.80.xx, 9903.81.xx,
+  9903.82.xx, 9903.85.xx                   -> "SECTION_232"  (steel/aluminum/autos derivatives)
+- 9903.74.xx, 9903.78.xx, 9903.79.xx       -> "SECTION_232"  (2025 copper proclamation)
+- 9903.01.xx, 9903.02.xx, 9903.03.xx,
+  9903.04.xx, 9903.05.xx, 9903.06.xx,
+  9903.07.xx, 9903.08.xx                   -> "IEEPA"        (reciprocal / fentanyl / national emergency)
+- 9903.90.xx through 9903.99.xx            -> "SECTION_201"  (safeguards)
+- anything else you genuinely cannot classify -> "OTHER"
+
+Rules:
+- Do NOT guess SECTION_301 just because origin is China. Many non-301 duties also apply to China.
+- Do NOT classify a provision as OTHER if either the legal text OR the code prefix clearly indicates an authority.
+- "OTHER" should be rare — reserve for provisions whose legal basis is genuinely ambiguous.
 
 == origin_scope ==
 - Use ISO-2 ("CN" for China, "MX" for Mexico, "HK" for Hong Kong, "CA" for Canada, etc.).
