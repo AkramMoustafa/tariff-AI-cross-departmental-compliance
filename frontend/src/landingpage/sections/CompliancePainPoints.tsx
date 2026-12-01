@@ -1,92 +1,97 @@
-import React from 'react';
-import { Icon } from '@iconify/react';
+import { motion } from "framer-motion";
 
-// Interface definition for PainPoint object structure
-interface PainPoint {
-    icon: string;           // Iconify icon name (e.g., 'solar:history-linear')
-    iconBgColor: string;    // Tailwind background color class
-    iconTextColor: string;  // Tailwind text color class
-    title: string;          // Pain point title
-    description: string;    // Pain point description text
-}
+const POINTS = [
+  {
+    numeral: "I",
+    title: "The HS code was wrong.",
+    body: "A misclassified line triggers the wrong duty rate. The surprise shows up at customs, not in procurement.",
+  },
+  {
+    numeral: "II",
+    title: "A Chapter 99 surcharge was missed.",
+    body: "Section 301, Section 232, IEEPA. Each one adds 10 to 50 percent on top of the base duty. Spreadsheets miss them.",
+  },
+  {
+    numeral: "III",
+    title: "Freight and insurance were an afterthought.",
+    body: "The invoice is not the landed cost. By the time the figures reconcile, the margin has already been given away.",
+  },
+];
 
-// Main component: Displays compliance pain points in a grid layout
-const CompliancePainPoints: React.FC = () => {
+export default function CompliancePainPoints() {
+  return (
+    <section style={{ paddingTop: "7rem", paddingBottom: "7rem" }}>
+      <div className="nomi-container">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.6 }}
+          style={{ maxWidth: "40ch", marginBottom: "3.5rem" }}
+        >
+          <p className="nomi-eyebrow" style={{ marginBottom: "1rem" }}>
+            Three ways the invoice lies
+          </p>
+          <h2>The duty on the PO is almost never what the invoice says.</h2>
+        </motion.div>
 
-    // Array of pain point data - each object represents one card
-    const painPoints: PainPoint[] = [
-        {
-            icon: 'solar:history-linear',
-            iconBgColor: 'bg-red-50',
-            iconTextColor: 'text-red-600',
-            title: 'Wrong HS Code',
-            description: 'Misclassified items trigger the wrong duty rate — and the surprise shows up at customs, not procurement.',
-        },
-        {
-            icon: 'solar:shield-warning-linear',
-            iconBgColor: 'bg-amber-50',
-            iconTextColor: 'text-amber-600',
-            title: 'Hidden Section 301',
-            description: 'China origin surcharges get missed in spreadsheets. The real duty is often 25% higher than quoted.',
-        },
-        {
-            icon: 'solar:user-cross-linear',
-            iconBgColor: 'bg-slate-200',
-            iconTextColor: 'text-slate-600',
-            title: 'Under-Estimated Landed Cost',
-            description: 'POs get approved on unit price alone. Freight, insurance, and duty push the real cost well past quote.',
-        },
-    ];
+        <hr className="nomi-rule" />
 
-    return (
-        // Outer container: White background with vertical padding
-        <div className="bg-white py-16 md:py-20">
-
-            {/* Max-width container with horizontal padding */}
-            <div className="max-w-7xl mx-auto px-6">
-
-                {/* Header section: Centered text with max width */}
-                <div className="max-w-3xl mx-auto text-center mb-12 md:mb-16">
-                    <h2 className="text-3xl md:text-4xl font-semibold text-[#0B2545] tracking-tight mb-4">
-                        The duty on your PO is almost never what the invoice says.
-                    </h2>
-                </div>
-
-                {/* Grid container: 3 columns on medium+ screens, single column on mobile */}
-                <div className="grid md:grid-cols-3 gap-6 md:gap-8">
-
-                    {/* Map through painPoints array to create cards */}
-                    {painPoints.map((point, index) => (
-
-                        // Individual card: Rounded box with hover effects
-                        <div
-                            key={index}
-                            className="p-6 md:p-8 rounded-xl bg-slate-50 border border-slate-200 hover:border-slate-300 hover:shadow-lg transition-all duration-200"
-                        >
-
-                            {/* Icon container: Colored background with centered icon */}
-                            <div
-                                className={`w-12 h-12 rounded-lg ${point.iconBgColor} ${point.iconTextColor} flex items-center justify-center mb-4`}
-                            >
-                                <Icon icon={point.icon} width="24" />
-                            </div>
-
-                            {/* Card title */}
-                            <h3 className="text-xl font-semibold text-[#0B2545] mb-4">
-                                {point.title}
-                            </h3>
-
-                            {/* Card description */}
-                            <p className="text-base text-slate-600 leading-7">
-                                {point.description}
-                            </p>
-                        </div>
-                    ))}
-                </div>
-            </div>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+            gap: 0,
+          }}
+        >
+          {POINTS.map((p, i) => (
+            <motion.article
+              key={p.numeral}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.55, delay: i * 0.08 }}
+              style={{
+                padding: "2.5rem 2rem 2.5rem 0",
+                borderRight:
+                  i < POINTS.length - 1 ? "1px solid var(--nomi-rule)" : "none",
+                marginLeft: i === 0 ? 0 : "2rem",
+                marginRight: i < POINTS.length - 1 ? 0 : 0,
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: "var(--nomi-font-serif)",
+                  fontStyle: "italic",
+                  fontSize: "1.1rem",
+                  color: "var(--nomi-accent)",
+                  marginBottom: "1.25rem",
+                }}
+              >
+                {p.numeral}.
+              </div>
+              <h3
+                style={{
+                  fontSize: "1.35rem",
+                  lineHeight: 1.25,
+                  marginBottom: "0.75rem",
+                }}
+              >
+                {p.title}
+              </h3>
+              <p
+                style={{
+                  color: "var(--nomi-ink-muted)",
+                  fontSize: "0.98rem",
+                  lineHeight: 1.65,
+                }}
+              >
+                {p.body}
+              </p>
+            </motion.article>
+          ))}
         </div>
-    );
-};
-
-// Export component for use in other files
-export default CompliancePainPoints;
+      </div>
+    </section>
+  );
+}

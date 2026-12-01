@@ -1,0 +1,169 @@
+/* Design tokens, scoped to the landing page.
+   Change a value here and it propagates everywhere. */
+
+@import url("https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300..900;1,8..60,300..900&family=Inter:wght@400;500;600;700&display=swap");
+
+.nomi-landing {
+  /* Palette */
+  --nomi-paper: #f7f3ec;
+  --nomi-paper-alt: #ffffff;
+  --nomi-ink: #141414;
+  --nomi-ink-muted: #5e5a50;
+  --nomi-ink-faint: #9a9385;
+  --nomi-rule: #d7d0c2;
+  --nomi-rule-strong: #b8af9c;
+  --nomi-accent: #1a4a3c;
+  --nomi-accent-hover: #133629;
+  --nomi-accent-faint: rgba(26, 74, 60, 0.08);
+
+  /* Risk — only used inside the product mockup */
+  --nomi-risk-low: #2f8f5f;
+  --nomi-risk-low-bg: rgba(47, 143, 95, 0.1);
+  --nomi-risk-medium: #b8862b;
+  --nomi-risk-medium-bg: rgba(184, 134, 43, 0.12);
+  --nomi-risk-high: #b04438;
+  --nomi-risk-high-bg: rgba(176, 68, 56, 0.1);
+
+  /* Fonts */
+  --nomi-font-serif: "Source Serif 4", "Source Serif Pro", "Iowan Old Style",
+    Georgia, serif;
+  --nomi-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, sans-serif;
+
+  /* Layout */
+  --nomi-max-width: 1120px;
+  --nomi-gutter: clamp(1.25rem, 4vw, 2.5rem);
+
+  background: var(--nomi-paper);
+  color: var(--nomi-ink);
+  font-family: var(--nomi-font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Resets inside the landing scope */
+.nomi-landing h1,
+.nomi-landing h2,
+.nomi-landing h3,
+.nomi-landing h4 {
+  font-family: var(--nomi-font-serif);
+  font-weight: 400;
+  color: var(--nomi-ink);
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+.nomi-landing h1 {
+  font-size: clamp(2.4rem, 5.6vw, 4.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.nomi-landing h2 {
+  font-size: clamp(1.75rem, 3.2vw, 2.6rem);
+  line-height: 1.15;
+}
+
+.nomi-landing h3 {
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+.nomi-landing p {
+  margin: 0;
+}
+
+.nomi-landing a {
+  color: var(--nomi-accent);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s ease;
+}
+
+.nomi-landing a:hover {
+  border-bottom-color: var(--nomi-accent);
+}
+
+/* Shared primitives */
+.nomi-container {
+  max-width: var(--nomi-max-width);
+  margin: 0 auto;
+  padding-left: var(--nomi-gutter);
+  padding-right: var(--nomi-gutter);
+}
+
+.nomi-eyebrow {
+  font-family: var(--nomi-font-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--nomi-ink-muted);
+}
+
+.nomi-serif {
+  font-family: var(--nomi-font-serif);
+}
+
+.nomi-rule {
+  border: 0;
+  border-top: 1px solid var(--nomi-rule);
+  margin: 0;
+}
+
+.nomi-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.4rem;
+  background: var(--nomi-accent);
+  color: #fff;
+  font-family: var(--nomi-font-sans);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  border: 1px solid var(--nomi-accent);
+  border-radius: 0;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.nomi-btn-primary:hover {
+  background: var(--nomi-accent-hover);
+  border-color: var(--nomi-accent-hover);
+}
+
+.nomi-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.4rem;
+  background: transparent;
+  color: var(--nomi-ink);
+  font-family: var(--nomi-font-sans);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  border: 1px solid var(--nomi-ink);
+  border-radius: 0;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.nomi-btn-ghost:hover {
+  background: var(--nomi-ink);
+  color: var(--nomi-paper);
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .nomi-landing *,
+  .nomi-landing *::before,
+  .nomi-landing *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

@@ -1,386 +1,129 @@
-// src/pages/LandingPage/sections/Comparison.tsx
-import { Box, Container, Grid, Typography } from "@mui/material";
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
+import { motion } from "framer-motion";
 
-import CheckIcon from "@mui/icons-material/Check";
-import CloseIcon from "@mui/icons-material/Close";
+const BEFORE = [
+  "Spreadsheets, broker emails, and a prayer at customs.",
+  "Chapter 99 lookups done by hand against an 800-page USITC PDF.",
+  "The real duty surfaces at liquidation. Margin is already gone.",
+];
 
-const MotionBox = motion(Box);
+const AFTER = [
+  "One queryable engine, every applicable surcharge in a single pass.",
+  "The 800-page PDF ingested, versioned, and joined on HS code.",
+  "The real duty surfaces before the PO is signed. Margin is defensible.",
+];
 
 export default function Comparison() {
-    const comparisonRef = useRef(null);
-    const comparisonInView = useInView(comparisonRef, { once: true, margin: "-100px" });
-
-    const items = [
-        {
-            title: "Duty estimated on gut feel",
-            description: "HS codes and Section 301 surcharges get missed in spreadsheets — until customs sends the bill.",
-            type: "negative",
-        },
-        {
-            title: "Confidence-scored HS codes",
-            description: "AI classifies each line item with a confidence score so you catch the wrong duty rate before you sign.",
-            type: "positive",
-        },
-        {
-            title: "True landed cost, up front",
-            description: "Base duty, Section 301, freight, and insurance in one number — exportable to CSV or PDF.",
-            type: "positive",
-        },
-    ];
-
-    const blurredLineWidths = [100, 75, 83];
-
-    const bars = [
-        { label: "Base Duty", width: "85%" },
-        { label: "Section 301", width: "92%" },
-    ];
-
-    return (
-        <Box
-            ref={comparisonRef}
-            sx={{
-                borderTop: "1px solid #f1f5f9",
-                borderBottom: "1px solid #f1f5f9",
-                pt: { xs: 8, md: 16 },
-                pb: { xs: 8, md: 16 },
-                bgcolor: "#fff",
-            }}
+  return (
+    <section
+      id="why"
+      style={{
+        paddingTop: "7rem",
+        paddingBottom: "7rem",
+        background: "var(--nomi-paper-alt)",
+        borderTop: "1px solid var(--nomi-rule)",
+        borderBottom: "1px solid var(--nomi-rule)",
+      }}
+    >
+      <div className="nomi-container">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.6 }}
+          style={{ maxWidth: "48ch", marginBottom: "3rem" }}
         >
-            <Container maxWidth="xl" sx={{ maxWidth: "80rem !important", px: { xs: 2, sm: 3, md: 6 } }}>
-                <Grid container spacing={{ xs: 6, md: 12 }} alignItems="center">
-                    {/* Left side */}
-                    <Grid item xs={12} lg={6}>
-                        <MotionBox
-                            initial={{ opacity: 0, x: -30 }}
-                            animate={comparisonInView ? { opacity: 1, x: 0 } : { opacity: 0, x: -30 }}
-                            transition={{ duration: 0.7 }}
-                        >
-                            <Typography
-                                sx={{
-                                    fontSize: { xs: "1.75rem", sm: "1.875rem", md: "2.25rem" },
-                                    fontWeight: 600,
-                                    color: "#2C3E50",
-                                    letterSpacing: "-0.025em",
-                                    mb: { xs: 3, md: 4 },
-                                    lineHeight: 1.2,
-                                }}
-                            >
-                                Stop guessing the duty
-                            </Typography>
+          <p className="nomi-eyebrow" style={{ marginBottom: "1rem" }}>
+            Why it is different
+          </p>
+          <h2>Stop estimating the duty.</h2>
+        </motion.div>
 
-                            <Typography
-                                sx={{
-                                    fontSize: { xs: "1rem", md: "1.125rem" },
-                                    lineHeight: 1.6,
-                                    color: "#64748b",
-                                    mb: { xs: 4, md: 6 }
-                                }}
-                            >
-                                POs are approved on unit price. The real cost — duty, Section 301, freight — shows up later. NomiAI gives you the number before you sign.
-                            </Typography>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+            gap: "clamp(1.5rem, 4vw, 4rem)",
+          }}
+        >
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ duration: 0.55 }}
+          >
+            <h3
+              style={{
+                fontFamily: "var(--nomi-font-serif)",
+                fontStyle: "italic",
+                fontSize: "1rem",
+                letterSpacing: "0.02em",
+                color: "var(--nomi-ink-muted)",
+                marginBottom: "1.25rem",
+              }}
+            >
+              Before
+            </h3>
+            <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
+              {BEFORE.map((b, i) => (
+                <li
+                  key={b}
+                  style={{
+                    padding: "1rem 0",
+                    borderTop:
+                      i === 0 ? "1px solid var(--nomi-rule)" : "1px solid var(--nomi-rule)",
+                    borderBottom:
+                      i === BEFORE.length - 1 ? "1px solid var(--nomi-rule)" : "none",
+                    fontSize: "1rem",
+                    color: "var(--nomi-ink-muted)",
+                    lineHeight: 1.6,
+                  }}
+                >
+                  {b}
+                </li>
+              ))}
+            </ul>
+          </motion.div>
 
-                            <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 3.5, md: 5 } }}>
-                                {items.map((item, index) => (
-                                    <Box
-                                        key={index}
-                                        sx={{
-                                            display: "flex",
-                                            gap: { xs: 2.5, md: 4 },
-                                            ...(index === 2 ? { pt: { xs: 2.5, md: 3 }, borderTop: "1px solid #f1f5f9" } : {}),
-                                        }}
-                                    >
-                                        <Box
-                                            sx={{
-                                                flexShrink: 0,
-                                                width: { xs: 20, md: 24 },
-                                                height: { xs: 20, md: 24 },
-                                                borderRadius: "50%",
-                                                display: "flex",
-                                                alignItems: "center",
-                                                justifyContent: "center",
-                                                mt: 0.5,
-                                                bgcolor: item.type === "positive" ? "rgba(16, 52, 166, 0.1)" : "#fef3c7",
-                                                color: item.type === "positive" ? "#1034A6" : "#d97706",
-                                            }}
-                                        >
-                                            {item.type === "positive" ? (
-                                                <CheckIcon sx={{ fontSize: { xs: 12, md: 14 } }} />
-                                            ) : (
-                                                <CloseIcon sx={{ fontSize: { xs: 12, md: 14 } }} />
-                                            )}
-                                        </Box>
-
-                                        <Box sx={{ minWidth: 0 }}>
-                                            <Typography
-                                                sx={{
-                                                    fontSize: { xs: "0.8125rem", md: "0.875rem" },
-                                                    fontWeight: 500,
-                                                    color: "#2C3E50",
-                                                    mb: 0.5,
-                                                    lineHeight: 1.4,
-                                                }}
-                                            >
-                                                {item.title}
-                                            </Typography>
-                                            <Typography
-                                                sx={{
-                                                    fontSize: { xs: "0.8125rem", md: "0.875rem" },
-                                                    color: "#64748b",
-                                                    lineHeight: 1.6
-                                                }}
-                                            >
-                                                {item.description}
-                                            </Typography>
-                                        </Box>
-                                    </Box>
-                                ))}
-                            </Box>
-                        </MotionBox>
-                    </Grid>
-
-                    {/* Right side */}
-                    <Grid item xs={12} lg={6}>
-                        <MotionBox
-                            initial={{ opacity: 0, x: 30 }}
-                            animate={comparisonInView ? { opacity: 1, x: 0 } : { opacity: 0, x: 30 }}
-                            transition={{ duration: 0.7 }}
-                            sx={{ position: "relative" }}
-                        >
-                            <Box
-                                sx={{
-                                    borderRadius: { xs: "12px", md: "16px" },
-                                    p: { xs: 2.5, sm: 4, md: 8 },
-                                    border: "1px solid #e2e8f0",
-                                    boxShadow: "inset 0 2px 4px rgba(0,0,0,0.06)",
-                                    bgcolor: "#f8fafc",
-                                    position: "relative",
-                                    overflow: "hidden",
-                                }}
-                            >
-                                {/* Risk Card */}
-                                <Box
-                                    sx={{
-                                        position: "relative",
-                                        mb: 3,
-                                        p: { xs: 2, sm: 2.5, md: 4 },
-                                        borderRadius: { xs: "10px", md: "12px" },
-                                        boxShadow: {
-                                            xs: "0 4px 12px rgba(0,0,0,0.08)",
-                                            md: "0 10px 25px rgba(0,0,0,0.1)"
-                                        },
-                                        border: "1px solid #e2e8f0",
-                                        width: "100%",
-                                        maxWidth: { xs: "100%", sm: "85%", md: 200 },
-                                        ml: { xs: 0, md: "auto" },
-                                        mr: { xs: 0, md: -2 },
-                                        transform: { xs: "none", md: "rotate(3deg)" },
-                                        zIndex: 10,
-                                        bgcolor: "#fff",
-                                    }}
-                                >
-                                    <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 1.5, md: 2 }, mb: 1.5 }}>
-                                        <Box sx={{ width: { xs: 6, md: 8 }, height: { xs: 6, md: 8 }, borderRadius: "50%", bgcolor: "#f59e0b" }} />
-                                        <Typography
-                                            sx={{
-                                                fontSize: { xs: "0.6875rem", md: "0.75rem" },
-                                                fontWeight: 600,
-                                                color: "#334155"
-                                            }}
-                                        >
-                                           Landed Cost Alert
-                                        </Typography>
-                                    </Box>
-                                    <Typography
-                                        sx={{
-                                            fontSize: { xs: "0.6875rem", md: "0.75rem" },
-                                            color: "#64748b",
-                                            lineHeight: 1.5,
-                                        }}
-                                    >
-                                       Duty is 25% higher than the quoted price.
-                                    </Typography>
-                                </Box>
-
-                                {/* Blurred Lines */}
-                                <Box
-                                    sx={{
-                                        display: "flex",
-                                        flexDirection: "column",
-                                        gap: { xs: 2, md: 3 },
-                                        opacity: 0.6,
-                                        filter: "blur(1px)"
-                                    }}
-                                >
-                                    {blurredLineWidths.map((w, index) => (
-                                        <Box
-                                            key={index}
-                                            sx={{
-                                                height: { xs: 24, md: 32 },
-                                                width: `${w}%`,
-                                                borderRadius: "4px",
-                                                border: "1px solid #e2e8f0",
-                                                bgcolor: "#fff",
-                                            }}
-                                        />
-                                    ))}
-                                </Box>
-
-                                {/* Clean Card */}
-                                <Box
-                                    sx={{
-                                        mt: { xs: 4, sm: 6, md: 8 },
-                                        borderRadius: { xs: "10px", md: "12px" },
-                                        boxShadow: {
-                                            xs: "0 6px 20px rgba(0,0,0,0.08)",
-                                            md: "0 10px 40px rgba(0,0,0,0.1)"
-                                        },
-                                        border: "1px solid #e2e8f0",
-                                        overflow: "hidden",
-                                        transform: "scale(1)",
-                                        transition: "transform 0.5s ease",
-                                        "&:hover": {
-                                            transform: { xs: "scale(1)", md: "scale(1.02)" }
-                                        },
-                                        bgcolor: "#fff",
-                                    }}
-                                >
-                                    {/* Header */}
-                                    <Box
-                                        sx={{
-                                            px: { xs: 2.5, sm: 3, md: 4 },
-                                            py: { xs: 1.75, sm: 2, md: 3 },
-                                            display: "flex",
-                                            alignItems: "center",
-                                            justifyContent: "space-between",
-                                            bgcolor: "#2C3E50",
-                                            gap: 2,
-                                        }}
-                                    >
-                                        <Typography
-                                            sx={{
-                                                fontSize: { xs: "0.6875rem", sm: "0.75rem" },
-                                                fontFamily: "monospace",
-                                                color: "#fff",
-                                                overflow: "hidden",
-                                                textOverflow: "ellipsis",
-                                                whiteSpace: "nowrap",
-                                                minWidth: 0,
-                                            }}
-                                        >
-                                            landed_cost_engine
-                                        </Typography>
-
-                                        <Box sx={{ display: "flex", gap: { xs: 1, md: 1.25 }, flexShrink: 0 }}>
-                                            <Box sx={{ width: { xs: 6, md: 8 }, height: { xs: 6, md: 8 }, borderRadius: "50%", bgcolor: "#475569" }} />
-                                            <Box sx={{ width: { xs: 6, md: 8 }, height: { xs: 6, md: 8 }, borderRadius: "50%", bgcolor: "#475569" }} />
-                                            <Box sx={{ width: { xs: 6, md: 8 }, height: { xs: 6, md: 8 }, borderRadius: "50%", bgcolor: "#475569" }} />
-                                        </Box>
-                                    </Box>
-
-                                    {/* Content */}
-                                    <Box sx={{ p: { xs: 2.5, sm: 3, md: 5 } }}>
-                                        <Box
-                                            sx={{
-                                                display: "flex",
-                                                alignItems: "center",
-                                                justifyContent: "space-between",
-                                                mb: { xs: 3, md: 4 },
-                                                gap: 2,
-                                                flexWrap: { xs: "wrap", sm: "nowrap" },
-                                            }}
-                                        >
-                                            <Typography
-                                                sx={{
-                                                    fontSize: { xs: "0.8125rem", md: "0.875rem" },
-                                                    fontWeight: 500,
-                                                    color: "#2C3E50"
-                                                }}
-                                            >
-                                                Duty Breakdown
-                                            </Typography>
-
-                                            <Box
-                                                sx={{
-                                                    fontSize: { xs: "0.6875rem", md: "0.75rem" },
-                                                    fontWeight: 700,
-                                                    px: { xs: 1.5, md: 2 },
-                                                    py: { xs: 0.75, md: 1 },
-                                                    borderRadius: "50px",
-                                                    color: "#1034A6",
-                                                    bgcolor: "#dbeafe",
-                                                    flexShrink: 0,
-                                                    whiteSpace: "nowrap",
-                                                }}
-                                            >
-                                             +25% DUTY
-                                            </Box>
-                                        </Box>
-
-                                        <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 2.5, md: 3 } }}>
-                                            {bars.map((item, index) => (
-                                                <Box
-                                                    key={index}
-                                                    sx={{
-                                                        display: "flex",
-                                                        alignItems: "center",
-                                                        justifyContent: "space-between",
-                                                        fontSize: { xs: "0.6875rem", md: "0.75rem" },
-                                                        gap: { xs: 1.5, md: 2 },
-                                                    }}
-                                                >
-                                                    <Typography
-                                                        sx={{
-                                                            color: "#64748b",
-                                                            minWidth: { xs: 72, md: 92 },
-                                                            fontSize: { xs: "0.6875rem", md: "0.75rem" },
-                                                        }}
-                                                    >
-                                                        {item.label}
-                                                    </Typography>
-
-                                                    <Box
-                                                        sx={{
-                                                            flex: 1,
-                                                            height: { xs: 5, md: 6 },
-                                                            borderRadius: "50px",
-                                                            overflow: "hidden",
-                                                            bgcolor: "#f1f5f9",
-                                                        }}
-                                                    >
-                                                        <Box
-                                                            sx={{
-                                                                height: "100%",
-                                                                width: item.width,
-                                                                borderRadius: "50px",
-                                                                bgcolor: "#2C3E50",
-                                                                transition: "width 0.5s ease",
-                                                            }}
-                                                        />
-                                                    </Box>
-
-                                                    <Typography
-                                                        sx={{
-                                                            color: "#64748b",
-                                                            width: { xs: 40, md: 48 },
-                                                            textAlign: "right",
-                                                            flexShrink: 0,
-                                                            fontSize: { xs: "0.6875rem", md: "0.75rem" },
-                                                        }}
-                                                    >
-                                                        {item.width}
-                                                    </Typography>
-                                                </Box>
-                                            ))}
-                                        </Box>
-                                    </Box>
-                                </Box>
-                            </Box>
-                        </MotionBox>
-                    </Grid>
-                </Grid>
-            </Container>
-        </Box>
-    );
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ duration: 0.55, delay: 0.1 }}
+          >
+            <h3
+              style={{
+                fontFamily: "var(--nomi-font-serif)",
+                fontStyle: "italic",
+                fontSize: "1rem",
+                letterSpacing: "0.02em",
+                color: "var(--nomi-accent)",
+                marginBottom: "1.25rem",
+              }}
+            >
+              With NomiAI
+            </h3>
+            <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
+              {AFTER.map((a, i) => (
+                <li
+                  key={a}
+                  style={{
+                    padding: "1rem 0",
+                    borderTop:
+                      i === 0 ? "1px solid var(--nomi-rule-strong)" : "1px solid var(--nomi-rule)",
+                    borderBottom:
+                      i === AFTER.length - 1 ? "1px solid var(--nomi-rule-strong)" : "none",
+                    fontSize: "1rem",
+                    color: "var(--nomi-ink)",
+                    lineHeight: 1.6,
+                  }}
+                >
+                  {a}
+                </li>
+              ))}
+            </ul>
+          </motion.div>
+        </div>
+      </div>
+    </section>
+  );
 }

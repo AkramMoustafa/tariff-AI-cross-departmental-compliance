@@ -1,5 +1,13 @@
-// TornadoChart.tsx
-// Executive-grade tornado chart (clean, strong, mirrored, readable)
+/**
+ * TornadoChart.tsx
+ *
+ * Executive-grade one-way sensitivity (tornado) chart for landed-cost analysis.
+ * Each bar pair shows the favorable (green, left) and adverse (red, right)
+ * cost impact of a single risk driver, sorted by total swing magnitude.
+ *
+ * Currently renders static demonstration data. Swap out DATA[] to wire in
+ * live per-PO risk driver values from the backend.
+ */
 
 import React from "react";
 import {
@@ -15,14 +23,51 @@ import {
   ReferenceArea,
 } from "recharts";
 
+// ── Types ────────────────────────────────────────────────────────────────────
+
 type TornadoRow = {
   driver: string;
-  lowImpact: number;   // negative = favorable cost decrease
-  highImpact: number;  // positive = adverse cost increase
+  /** Favorable scenario delta — negative value means cost decreases. */
+  lowImpact: number;
+  /** Adverse scenario delta — positive value means cost increases. */
+  highImpact: number;
 };
 
+// ── Constants ────────────────────────────────────────────────────────────────
+
+/** Base landed cost used to express impacts as percentages in the tooltip. */
 const BASE_LANDED_COST = 2_500_000;
 
+/** Static risk driver dataset, sorted by swing size below. */
+const DATA: TornadoRow[] = [
+  { driver: "FX rate",              lowImpact: -130000, highImpact: 130000 },
+  { driver: "Ocean freight",        lowImpact:  -90000, highImpact:  90000 },
+  { driver: "Duty rate",            lowImpact:  -60000, highImpact:  60000 },
+  { driver: "Inland logistics",     lowImpact:  -35000, highImpact:  35000 },
+  { driver: "Demurrage / detention",lowImpact:  -25000, highImpact:  25000 },
+  { driver: "Insurance",            lowImpact:   -8000, highImpact:   8000 },
+];
+
+// ── Derived chart data ────────────────────────────────────────────────────────
+
+/** Sort rows so the widest swing (highest uncertainty) appears at the top. */
+const sorted = [...DATA].sort(
+  (a, b) =>
+    Math.abs(b.highImpact - b.lowImpact) -
+    Math.abs(a.highImpact - a.lowImpact)
+);
+
+/** Absolute maximum impact value across all drivers — used to set the x-axis domain. */
+const maxAbs = Math.max(
+  ...sorted.flatMap((d) => [Math.abs(d.lowImpact), Math.abs(d.highImpact)])
+);
+
+/** X-axis domain with 25 % padding so bar labels don't clip. */
+const xDomain: [number, number] = [-(maxAbs * 1.25), maxAbs * 1.25];
+
+// ── Formatters ────────────────────────────────────────────────────────────────
+
+/** Format a dollar amount as $1.23M, $123k, or $123. */
 const formatCurrency = (v: number) => {
   const abs = Math.abs(v);
   const sign = v < 0 ? "-" : "";
@@ -35,37 +80,16 @@ const formatCurrency = (v: number) => {
   return `${sign}$${fmt}`;
 };
 
+/** Format an absolute dollar amount as a percentage of the base landed cost. */
 const formatPercent = (v: number) =>
   `${((v / BASE_LANDED_COST) * 100).toFixed(1)}%`;
 
-const DATA: TornadoRow[] = [
-  { driver: "FX rate", lowImpact: -130000, highImpact: 130000 },
-  { driver: "Ocean freight", lowImpact: -90000, highImpact: 90000 },
-  { driver: "Duty rate", lowImpact: -60000, highImpact: 60000 },
-  { driver: "Inland logistics", lowImpact: -35000, highImpact: 35000 },
-  { driver: "Demurrage / detention", lowImpact: -25000, highImpact: 25000 },
-  { driver: "Insurance", lowImpact: -8000, highImpact: 8000 },
-];
+// ── Tooltip ───────────────────────────────────────────────────────────────────
 
-// Sort largest swing first
-const sorted = [...DATA].sort(
-  (a, b) =>
-    Math.abs(b.highImpact - b.lowImpact) -
-    Math.abs(a.highImpact - a.lowImpact),
-);
-
-const maxAbs = Math.max(
-  ...sorted.flatMap((d) => [
-    Math.abs(d.lowImpact),
-    Math.abs(d.highImpact),
-  ]),
-);
-
-const xDomain: [number, number] = [
-  -(maxAbs * 1.25),
-  maxAbs * 1.25,
-];
-
+/**
+ * Custom recharts tooltip showing the full favorable/adverse range and
+ * the total swing for a given risk driver.
+ */
 function CustomTooltip({
   active,
   payload,
@@ -111,6 +135,8 @@ function CustomTooltip({
   );
 }
 
+// ── Component ─────────────────────────────────────────────────────────────────
+
 export default function TornadoChart() {
   return (
     <div
@@ -119,10 +145,10 @@ export default function TornadoChart() {
         maxWidth: 1050,
         margin: "0 auto",
         padding: 24,
-        fontFamily:
-          'ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto',
+        fontFamily: "ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto",
       }}
     >
+      {/* Chart heading */}
       <div style={{ marginBottom: 12 }}>
         <div style={{ fontSize: 22, fontWeight: 800 }}>
           Landed Cost Sensitivity
@@ -141,7 +167,7 @@ export default function TornadoChart() {
             barGap={-14}
             barCategoryGap={30}
           >
-            {/* Light grid */}
+            {/* Horizontal grid lines only — vertical lines would clutter the mirrored bars */}
             <CartesianGrid stroke="#f3f4f6" vertical={false} />
 
             <XAxis
@@ -164,7 +190,7 @@ export default function TornadoChart() {
 
             <Tooltip content={<CustomTooltip />} />
 
-            {/* Subtle center highlight */}
+            {/* Subtle highlight band around the base-case zero line */}
             <ReferenceArea
               x1={-maxAbs * 0.02}
               x2={maxAbs * 0.02}
@@ -172,7 +198,7 @@ export default function TornadoChart() {
               fill="#f9fafb"
             />
 
-            {/* Base case line */}
+            {/* Dashed base-case reference line at zero */}
             <ReferenceLine
               x={0}
               stroke="#374151"
@@ -180,7 +206,7 @@ export default function TornadoChart() {
               strokeWidth={1.5}
             />
 
-            {/* Favorable (cost decrease) */}
+            {/* Favorable bar — cost decrease, rounded on the left end */}
             <Bar
               dataKey="lowImpact"
               fill="#10b981"
@@ -190,18 +216,12 @@ export default function TornadoChart() {
               <LabelList
                 dataKey="lowImpact"
                 position="insideLeft"
-                formatter={(v: number) =>
-                  v !== 0 ? formatCurrency(v) : ""
-                }
-                style={{
-                  fill: "white",
-                  fontWeight: 600,
-                  fontSize: 12,
-                }}
+                formatter={(v: number) => (v !== 0 ? formatCurrency(v) : "")}
+                style={{ fill: "white", fontWeight: 600, fontSize: 12 }}
               />
             </Bar>
 
-            {/* Adverse (cost increase) */}
+            {/* Adverse bar — cost increase, rounded on the right end */}
             <Bar
               dataKey="highImpact"
               fill="#ef4444"
@@ -211,14 +231,8 @@ export default function TornadoChart() {
               <LabelList
                 dataKey="highImpact"
                 position="insideRight"
-                formatter={(v: number) =>
-                  v !== 0 ? formatCurrency(v) : ""
-                }
-                style={{
-                  fill: "white",
-                  fontWeight: 600,
-                  fontSize: 12,
-                }}
+                formatter={(v: number) => (v !== 0 ? formatCurrency(v) : "")}
+                style={{ fill: "white", fontWeight: 600, fontSize: 12 }}
               />
             </Bar>
           </BarChart>

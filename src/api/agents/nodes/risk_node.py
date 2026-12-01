@@ -7,7 +7,6 @@ from src.api.agents.tools import (
     tool_get_macro_risk,
 )
 
-# Same mapping used in po_routes.py — kept in sync without duplication of logic
 COUNTRY_TO_ISO = {
     "china": "CN",
     "united states": "US",
@@ -36,14 +35,10 @@ def risk_node(state: POState) -> dict:
     dest = po.get("destination_country", "")
     dest_city = po.get("destination_city", "")
 
-    # --- sanctions ---
     sanctions_result = tool_get_sanctions_risk(origin)
-
-    # --- geopolitical (includes news internally) ---
     geo_result = tool_compute_geo_risk(origin)
     geo_risk = float(geo_result.get("geopolitical_risk", 0.0))
 
-    # --- weather ---
     try:
         weather_risk = tool_compute_weather_risk(
             origin_city, _to_iso(origin),
@@ -52,7 +47,6 @@ def risk_node(state: POState) -> dict:
     except Exception:
         weather_risk = po.get("stored_weather_risk", 0.0)
 
-    # --- macro / FX ---
     macro_result = tool_get_macro_risk(origin)
     macro_risk = float(macro_result.get("combined_risk_score", 0.0))
 
