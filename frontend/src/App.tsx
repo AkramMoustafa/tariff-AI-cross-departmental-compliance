@@ -3,8 +3,6 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import Page from "./Supplier/page1"
 import LandingPage from "./landingpage/landingpage";
 import Dashboard from "./landingpage/output"
-import SignIn from "./dashboard/SignIn";
-import SignUp from "./dashboard/SignUp";
 import SignIn1 from "./dashboard/SignIn1";
 import SignUp1 from "./dashboard/SignUp1";
 import NotFoundPage from "./landingpage/NotFoundPage";
@@ -58,8 +56,6 @@ export default function App() {
 
       <Routes>
         <Route path="/" element={<LandingPage />} />
-        <Route path="/signin1" element={<SignIn />} />
-        <Route path="/signup1" element={<SignUp />} />
         <Route path="/signin" element={<SignIn1 />} />
         <Route path="/signup" element={<SignUp1 />} />
         <Route path="/redirect" element={<RootRedirect />} />
