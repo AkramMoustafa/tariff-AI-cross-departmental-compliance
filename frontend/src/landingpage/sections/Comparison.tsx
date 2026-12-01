@@ -14,18 +14,18 @@ export default function Comparison() {
 
     const items = [
         {
-            title: "Lack of risk visibility",
-            description: "Purchase orders are approved without understanding delays or disruptions.",
+            title: "Duty estimated on gut feel",
+            description: "HS codes and Section 301 surcharges get missed in spreadsheets — until customs sends the bill.",
             type: "negative",
         },
         {
-            title: "Instant risk prediction",
-            description: "AI identifies delays, disruptions, and financial exposure in real time.",
+            title: "Confidence-scored HS codes",
+            description: "AI classifies each line item with a confidence score so you catch the wrong duty rate before you sign.",
             type: "positive",
         },
         {
-            title: "Better procurement decisions",
-            description: "Reduce delays, lower costs, and prevent supply chain failures.",
+            title: "True landed cost, up front",
+            description: "Base duty, Section 301, freight, and insurance in one number — exportable to CSV or PDF.",
             type: "positive",
         },
     ];
@@ -33,8 +33,8 @@ export default function Comparison() {
     const blurredLineWidths = [100, 75, 83];
 
     const bars = [
-        { label: "Delay Risk", width: "85%" },
-        { label: "Cost Exposure", width: "92%" },
+        { label: "Base Duty", width: "85%" },
+        { label: "Section 301", width: "92%" },
     ];
 
     return (
@@ -67,7 +67,7 @@ export default function Comparison() {
                                     lineHeight: 1.2,
                                 }}
                             >
-                                Stop guessing supply chain risk
+                                Stop guessing the duty
                             </Typography>
 
                             <Typography
@@ -78,7 +78,7 @@ export default function Comparison() {
                                     mb: { xs: 4, md: 6 }
                                 }}
                             >
-                                Procurement decisions are made without visibility into delays, disruptions, and financial impact. NomiAI provides real-time intelligence before a purchase order is approved.
+                                POs are approved on unit price. The real cost — duty, Section 301, freight — shows up later. NomiAI gives you the number before you sign.
                             </Typography>
 
                             <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 3.5, md: 5 } }}>
@@ -189,7 +189,7 @@ export default function Comparison() {
                                                 color: "#334155"
                                             }}
                                         >
-                                           Purchase Order Risk
+                                           Landed Cost Alert
                                         </Typography>
                                     </Box>
                                     <Typography
@@ -199,7 +199,7 @@ export default function Comparison() {
                                             lineHeight: 1.5,
                                         }}
                                     >
-                                       High risk detected for this purchase order.
+                                       Duty is 25% higher than the quoted price.
                                     </Typography>
                                 </Box>
 
@@ -269,7 +269,7 @@ export default function Comparison() {
                                                 minWidth: 0,
                                             }}
                                         >
-                                            nomiai_monitor_active
+                                            landed_cost_engine
                                         </Typography>
 
                                         <Box sx={{ display: "flex", gap: { xs: 1, md: 1.25 }, flexShrink: 0 }}>
@@ -298,7 +298,7 @@ export default function Comparison() {
                                                     color: "#2C3E50"
                                                 }}
                                             >
-                                                Risk Analysis
+                                                Duty Breakdown
                                             </Typography>
 
                                             <Box
@@ -314,7 +314,7 @@ export default function Comparison() {
                                                     whiteSpace: "nowrap",
                                                 }}
                                             >
-                                             HIGH RISK
+                                             +25% DUTY
                                             </Box>
                                         </Box>
 

@@ -157,11 +157,11 @@ export default function WatchDemoDialog({ open, onClose }: Props) {
                     </Box>
 
                     <Typography sx={{ fontWeight: 700, color: "#2C3E50", fontSize: "1.25rem", mb: 1 }}>
-                        See NomiAI in action
+                        See NomiAI calculate a landed cost
                     </Typography>
 
                     <Typography sx={{ color: "#64748b", fontSize: "0.875rem" }}>
-                        Fill out the form below to unlock our 6-minute product walkthrough.
+                        Fill out the form to unlock our 6-minute walkthrough of HS classification and duty calculation.
                     </Typography>
                 </Box>
 

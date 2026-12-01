@@ -52,7 +52,7 @@ export default function Footer() {
                         </Box>
 
                         <Typography sx={{ fontSize: "0.95rem", lineHeight: 1.7, color: "#64748b", maxWidth: "32rem" }}>
-                            Your Trade Risk Platform
+                            Know your landed cost before you approve the PO.
                         </Typography>
 
                         <Typography sx={{ fontSize: "0.875rem", color: "#94a3b8" }}>

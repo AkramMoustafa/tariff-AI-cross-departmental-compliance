@@ -63,22 +63,22 @@ const ComplianceWorkflow: React.FC = () => {
             icon: <BadgeOutlinedIcon sx={{ fontSize: 24 }} />,
             iconBgColor: 'rgba(15, 163, 163, 0.2)',
             iconTextColor: '#0FA3A3',
-            title: 'Upload PO',
-            description: 'Upload PDF OR manual form and show extracted field',
+            title: 'Enter the product',
+            description: 'Paste a description or upload a line item. Origin country, quantity, and value in seconds.',
         },
         {
             icon: <CloudUploadOutlinedIcon sx={{ fontSize: 24 }} />,
             iconBgColor: 'rgba(247, 163, 75, 0.2)',
             iconTextColor: '#F7A34B',
-            title: 'Run Risk Engine',
-            description: 'Analyze disruptions, sanctions, weather, and global events to simulate delay and risk.'
+            title: 'Classify HS code',
+            description: 'AI suggests the HS code with a confidence score. Confirm or override before duty calc.'
         },
         {
             icon: <VerifiedOutlinedIcon sx={{ fontSize: 24 }} />,
             iconBgColor: 'rgba(16, 185, 129, 0.2)',
             iconTextColor: '#10b981',
-            title: 'Decision Output',
-            description: 'Receive predicted delay, financial exposure, and recommended mitigation action.'
+            title: 'See landed cost',
+            description: 'Base duty, Section 301, and total landed cost — itemized and exportable to CSV or PDF.'
         },
     ];
 
@@ -146,7 +146,7 @@ const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
                                 color: '#ffffff',
                             }}
                         >
-                            AI-Powered Purchase Order Risk Simulation
+                            Landed cost in three steps
                         </Typography>
 
                         {/* Subheading/description text */}
@@ -157,7 +157,7 @@ const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
                                 lineHeight: 1.6,
                             }}
                         >
-                         Upload a purchase order, simulate disruptions, and receive delay predictions, financial exposure, and recommended actions instantly.
+                         Classify the HS code, apply the right duty rate including Section 301, and get the real landed cost before the PO is approved.
                         </Typography>
                     </Box>
                     <Box

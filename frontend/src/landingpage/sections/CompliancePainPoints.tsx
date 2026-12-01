@@ -19,22 +19,22 @@ const CompliancePainPoints: React.FC = () => {
             icon: 'solar:history-linear',
             iconBgColor: 'bg-red-50',
             iconTextColor: 'text-red-600',
-            title: 'Operational Signals',
-            description: 'Validate what suppliers actually do using activity and behavior data.',
+            title: 'Wrong HS Code',
+            description: 'Misclassified items trigger the wrong duty rate — and the surprise shows up at customs, not procurement.',
         },
         {
             icon: 'solar:shield-warning-linear',
             iconBgColor: 'bg-amber-50',
             iconTextColor: 'text-amber-600',
-            title: 'Corporate & Financial Data',
-            description: 'Verify ownership, structure, and financial integrity.',
+            title: 'Hidden Section 301',
+            description: 'China origin surcharges get missed in spreadsheets. The real duty is often 25% higher than quoted.',
         },
         {
             icon: 'solar:user-cross-linear',
             iconBgColor: 'bg-slate-200',
             iconTextColor: 'text-slate-600',
-            title: 'Real-Time Risk Monitoring',
-            description: 'Track global events, trade flows, and disruptions affecting orders arriving on time.',
+            title: 'Under-Estimated Landed Cost',
+            description: 'POs get approved on unit price alone. Freight, insurance, and duty push the real cost well past quote.',
         },
     ];
 
@@ -48,7 +48,7 @@ const CompliancePainPoints: React.FC = () => {
                 {/* Header section: Centered text with max width */}
                 <div className="max-w-3xl mx-auto text-center mb-12 md:mb-16">
                     <h2 className="text-3xl md:text-4xl font-semibold text-[#0B2545] tracking-tight mb-4">
-                        Track supplier operations, ownership, and global risk factors to ensure every transaction is compliant before approval.
+                        The duty on your PO is almost never what the invoice says.
                     </h2>
                 </div>
 

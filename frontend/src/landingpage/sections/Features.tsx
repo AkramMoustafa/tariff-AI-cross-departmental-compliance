@@ -13,9 +13,9 @@ export default function Features() {
     const featuresInView = useInView(featuresRef, { once: true, margin: "-100px" });
 
 const purchaseOrders = [
-    { name: "PO-1045.pdf", risk: "HIGH" },
-    { name: "PO-2041.pdf", risk: "MEDIUM" },
-    { name: "PO-3321.pdf", risk: "LOW" },
+    { name: "HS 8471.30 · Laptops", risk: "HIGH" },
+    { name: "HS 6109.10 · T-shirts", risk: "MEDIUM" },
+    { name: "HS 7318.15 · Fasteners", risk: "LOW" },
 ];
 
     return (
@@ -72,7 +72,7 @@ const purchaseOrders = [
                             lineHeight: 1.1,
                         }}
                     >
-                       Real-Time Purchase Order Risk Intelligence
+                       Landed-cost accuracy, built in
                     </Typography>
 
                     <Typography
@@ -83,7 +83,7 @@ const purchaseOrders = [
                             px: { xs: 1, sm: 0 }
                         }}
                     >
-                        Upload a purchase order and instantly predict delays, financial exposure, and recommended actions.
+                        Enter a product, pick an origin, and see the real duty — base rate, Section 301, and total landed cost.
                     </Typography>
                 </MotionBox>
 
@@ -144,7 +144,7 @@ const purchaseOrders = [
                                 mb: "0.75rem",
                             }}
                         >
-                            Purchase Order Risk Analysis
+                            HS Code Classification
                         </Typography>
 
                         <Typography
@@ -155,7 +155,7 @@ const purchaseOrders = [
                                 lineHeight: 1.7
                             }}
                         >
-                            Real-time prediction of delays, financial exposure, and recommended mitigation strategies for each purchase order.
+                            AI suggests the HS code with a confidence score and improves vague product descriptions before duty calc.
                         </Typography>
 
                         <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: "0.75rem", md: "1rem" } }}>
@@ -287,7 +287,7 @@ const purchaseOrders = [
                                 mb: "0.75rem",
                             }}
                         >
-                           Financial Impact
+                           Landed Cost Breakdown
                         </Typography>
 
                         <Typography
@@ -298,7 +298,7 @@ const purchaseOrders = [
                                 mb: "1rem"
                             }}
                         >
-                            Breakdown of financial exposure caused by predicted disruption.
+                            Itemized base duty, Section 301 surcharge, and total landed cost per line — ready to export.
                         </Typography>
                     </MotionBox>
 
@@ -350,7 +350,7 @@ const purchaseOrders = [
                                 mb: "0.75rem",
                             }}
                         >
-                           What-If Simulation
+                           Country-of-Origin Comparison
                         </Typography>
 
                         <Typography
@@ -360,7 +360,7 @@ const purchaseOrders = [
                                 lineHeight: 1.6,
                                 mb: "1rem"
                             }}
-                        >Simulate alternative decisions and instantly evaluate risk reduction.
+                        >Swap the origin country and see the new duty instantly — before you commit to a supplier.
                         </Typography>
                     </MotionBox>
                 </Box>

@@ -1,5 +1,6 @@
 import { Navigate } from "react-router-dom";
 import { useSession } from "@/api/SessionProvider";
+import { SHOW_ADVANCED } from "@/featureFlags";
 
 export function RootRedirect() {
   const { session, loading } = useSession();
@@ -8,6 +9,10 @@ export function RootRedirect() {
 
   if (!session) {
     return <Navigate to="/signin" replace />;
+  }
+
+  if (!SHOW_ADVANCED) {
+    return <Navigate to="/tariffs" replace />;
   }
 
   // Role not selected yet
@@ -20,7 +25,7 @@ export function RootRedirect() {
 
   // ✅ ROLE-BASED LANDING
   switch (session.active_role) {
-    
+
     case "COMPLIANCE_OWNER":
       return <Navigate to="/compliance" replace />;
 
@@ -29,7 +34,7 @@ export function RootRedirect() {
 
     case "DEPARTMENT_OWNER":
       return <Navigate to="/department_owner" replace />;
-    
+
       case "CONTROL_OWNER":
       return <Navigate to="/control_owner" replace />;
 
