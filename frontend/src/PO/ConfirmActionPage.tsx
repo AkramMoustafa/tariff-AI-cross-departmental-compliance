@@ -1,3 +1,16 @@
+/**
+ * ConfirmActionPage.tsx
+ *
+ * Final confirmation screen shown before a PO action is executed.
+ * Displays a static summary of the chosen action's impact (cost, delay,
+ * avoided loss) and a warning before the user commits.
+ *
+ * On confirm, waits 1 s to simulate processing, then navigates to the
+ * executed state page. On cancel, goes back to the previous route.
+ *
+ * Note: PO info and impact figures are currently static placeholders.
+ * Wire `nav` state or a PO ID prop to make this dynamic.
+ */
 import { useState } from "react";
 
 const ConfirmActionPage = () => {
@@ -6,14 +19,14 @@ const ConfirmActionPage = () => {
   const handleConfirm = () => {
     setLoading(true);
 
+    // Brief delay to convey processing before redirecting to the executed page.
     setTimeout(() => {
-      window.location.href = "/po/executed"; // ✅ simple navigation
+      window.location.href = "/po/executed";
     }, 1000);
   };
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-
       <div className="max-w-2xl w-full bg-white p-8 rounded-2xl shadow-lg border border-gray-200">
 
         {/* Header */}
@@ -24,14 +37,14 @@ const ConfirmActionPage = () => {
           Review the impact before executing this decision.
         </p>
 
-        {/* Static PO Info */}
+        {/* Static PO identifier */}
         <div className="bg-gray-100 p-4 rounded-lg mb-6">
           <p className="text-sm text-gray-600">
             Purchase Order: <span className="font-medium">#1234</span>
           </p>
         </div>
 
-        {/* Impact Summary */}
+        {/* Impact summary — cost delta, avoided loss, and residual delay */}
         <div className="bg-gray-50 p-5 rounded-xl border border-gray-200 mb-6">
           <h3 className="text-sm font-semibold text-gray-700 mb-3">
             Action Summary
@@ -45,18 +58,17 @@ const ConfirmActionPage = () => {
           </ul>
         </div>
 
-        {/* Warning */}
+        {/* Warning that this action is irreversible once executed */}
         <div className="bg-yellow-50 border border-yellow-200 p-4 rounded-lg mb-6">
           <p className="text-sm text-yellow-800">
             This action will update the purchase order and trigger execution.
           </p>
         </div>
 
-        {/* Actions */}
+        {/* Cancel / Confirm action buttons */}
         <div className="flex justify-end gap-3">
-
           <button
-            onClick={() => window.history.back()} // ✅ replaces router.back()
+            onClick={() => window.history.back()}
             className="px-5 py-2 border border-gray-300 rounded-lg hover:bg-gray-100"
           >
             Cancel
@@ -71,7 +83,6 @@ const ConfirmActionPage = () => {
           >
             {loading ? "Executing..." : "Confirm & Execute"}
           </button>
-
         </div>
 
       </div>

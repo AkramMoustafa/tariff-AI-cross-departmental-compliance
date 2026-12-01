@@ -1,3 +1,20 @@
+/**
+ * POReviewPage.tsx
+ *
+ * Human-in-the-loop approval page for a single purchase order risk decision.
+ * Receives PO context via React Router location state (set by PrePOReview when
+ * the user clicks "Open Decision Review" on the RiskDecisionCard).
+ *
+ * Left column  — read-only PO summary and AI recommendation (delay, exposure,
+ *                agent reasoning if available).
+ * Right column — human decision form: approver name, decision type radio group
+ *                (approve / modify / reject / escalate), optional modified action
+ *                field, and free-text notes.
+ *
+ * On submit the decision is serialised as a RiskDecision record and appended to
+ * the `po_audit_trail` array in localStorage. The form is replaced with an
+ * audit trail view confirming what was recorded.
+ */
 import React, { useState } from "react";
 import {
   Box,
@@ -15,9 +32,13 @@ import {
 import { useLocation, useNavigate } from "react-router-dom";
 import { RiskDecision } from "@/PO/types";
 
-// ─── helpers ────────────────────────────────────────────────────────────────
+// ── Helpers ───────────────────────────────────────────────────────────────────
 
-const statusColors: Record<RiskDecision["approvalStatus"], { bg: string; color: string; border: string }> = {
+/** Background, text, and border colour tokens for each approval status badge. */
+const statusColors: Record<
+  RiskDecision["approvalStatus"],
+  { bg: string; color: string; border: string }
+> = {
   PENDING_REVIEW: { bg: "#fefce8", color: "#ca8a04", border: "#fef08a" },
   APPROVED:       { bg: "#f0fdf4", color: "#15803d", border: "#bbf7d0" },
   REJECTED:       { bg: "#fef2f2", color: "#dc2626", border: "#fecaca" },
@@ -25,6 +46,7 @@ const statusColors: Record<RiskDecision["approvalStatus"], { bg: string; color: 
   ESCALATED:      { bg: "#f5f3ff", color: "#7c3aed", border: "#ddd6fe" },
 };
 
+/** Pill badge displaying an approval status with semantic colour. */
 function StatusBadge({ status }: { status: RiskDecision["approvalStatus"] }) {
   const s = statusColors[status];
   return (
@@ -48,25 +70,46 @@ function StatusBadge({ status }: { status: RiskDecision["approvalStatus"] }) {
   );
 }
 
+/**
+ * Labelled data row used in the PO summary and audit trail sections.
+ * Renders a muted uppercase label above the value.
+ */
 function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <Box sx={{ py: 1, borderBottom: "1px solid #f1f5f9" }}>
-      <Typography sx={{ fontSize: 11, color: "#94a3b8", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.4px", mb: 0.3 }}>
+      <Typography
+        sx={{
+          fontSize: 11,
+          color: "#94a3b8",
+          fontWeight: 600,
+          textTransform: "uppercase",
+          letterSpacing: "0.4px",
+          mb: 0.3,
+        }}
+      >
         {label}
       </Typography>
-      <Typography sx={{ fontSize: 14, color: "#0f172a", fontWeight: 500 }}>{value}</Typography>
+      <Typography sx={{ fontSize: 14, color: "#0f172a", fontWeight: 500 }}>
+        {value}
+      </Typography>
     </Box>
   );
 }
 
+/** Hex accent colour for each risk level. */
 const riskColor: Record<string, string> = {
   HIGH: "#dc2626", MEDIUM: "#d97706", LOW: "#15803d",
 };
 
-// ─── component ──────────────────────────────────────────────────────────────
+// ── Component ─────────────────────────────────────────────────────────────────
 
 export default function POReviewPage() {
   const navigate = useNavigate();
+
+  /**
+   * PO context forwarded from PrePOReview via React Router `navigate(path, { state })`.
+   * If missing (e.g. direct URL access), we show an empty-state prompt.
+   */
   const { state: nav } = useLocation() as {
     state: {
       poId: number | null;
@@ -77,18 +120,22 @@ export default function POReviewPage() {
       delay: number;
       riskLevel: "LOW" | "MEDIUM" | "HIGH";
       aiRecommendation: string;
+      /** Narrative explanation from the LangGraph agent, if available. */
       agentReasoning?: string;
       agentUrgency?: string;
     } | null;
   };
 
-  const [decisionType, setDecisionType] = useState<"approve" | "modify" | "reject" | "escalate">( "approve");
+  const [decisionType, setDecisionType] = useState<
+    "approve" | "modify" | "reject" | "escalate"
+  >("approve");
   const [modifiedAction, setModifiedAction] = useState("");
-  const [approverName, setApproverName] = useState("");
-  const [notes, setNotes] = useState("");
-  const [submitted, setSubmitted] = useState(false);
-  const [auditRecord, setAuditRecord] = useState<RiskDecision | null>(null);
+  const [approverName, setApproverName]     = useState("");
+  const [notes, setNotes]                   = useState("");
+  const [submitted, setSubmitted]           = useState(false);
+  const [auditRecord, setAuditRecord]       = useState<RiskDecision | null>(null);
 
+  // Empty state — no PO data in router state (e.g. direct navigation)
   if (!nav) {
     return (
       <Box sx={{ maxWidth: 600, mx: "auto", mt: 8, textAlign: "center" }}>
@@ -97,13 +144,21 @@ export default function POReviewPage() {
         </Typography>
         <Button
           onClick={() => navigate("/po")}
-          sx={{ textTransform: "none", background: "linear-gradient(135deg, #1d4ed8, #2563eb)", color: "#fff", borderRadius: "12px", px: 3 }}
+          sx={{
+            textTransform: "none",
+            background: "linear-gradient(135deg, #1d4ed8, #2563eb)",
+            color: "#fff",
+            borderRadius: "12px",
+            px: 3,
+          }}
         >
           ← Back to Purchase Order
         </Button>
       </Box>
     );
   }
+
+  // ── Style tokens ─────────────────────────────────────────────────────────────
 
   const sectionCard = {
     p: 3,
@@ -124,26 +179,35 @@ export default function POReviewPage() {
     },
   };
 
+  // ── Submit handler ────────────────────────────────────────────────────────────
+
+  /**
+   * Build a RiskDecision audit record, append it to localStorage, and show
+   * the confirmation view. "modify" + "approve" maps to OVERRIDDEN status.
+   */
   const handleSubmit = (action: "approve" | "reject" | "escalate") => {
     const statusMap: Record<string, RiskDecision["approvalStatus"]> = {
-      approve: decisionType === "modify" ? "OVERRIDDEN" : "APPROVED",
-      reject: "REJECTED",
+      approve:  decisionType === "modify" ? "OVERRIDDEN" : "APPROVED",
+      reject:   "REJECTED",
       escalate: "ESCALATED",
     };
 
     const record: RiskDecision = {
-      poId: nav.poId != null ? String(nav.poId) : "—",
-      predictedDelay: nav.delay,
-      riskLevel: nav.riskLevel,
-      aiRecommendation: nav.aiRecommendation,
-      finalDecision: decisionType === "modify" ? modifiedAction : nav.aiRecommendation,
-      approvalStatus: statusMap[action],
-      approver: approverName || "Unknown",
+      poId:              nav.poId != null ? String(nav.poId) : "—",
+      predictedDelay:    nav.delay,
+      riskLevel:         nav.riskLevel,
+      aiRecommendation:  nav.aiRecommendation,
+      finalDecision:     decisionType === "modify" ? modifiedAction : nav.aiRecommendation,
+      approvalStatus:    statusMap[action],
+      approver:          approverName || "Unknown",
       notes,
-      createdAt: new Date().toISOString(),
+      createdAt:         new Date().toISOString(),
     };
 
-    const existing: RiskDecision[] = JSON.parse(localStorage.getItem("po_audit_trail") || "[]");
+    // Persist to the local audit trail so past decisions can be reviewed.
+    const existing: RiskDecision[] = JSON.parse(
+      localStorage.getItem("po_audit_trail") || "[]"
+    );
     existing.push(record);
     localStorage.setItem("po_audit_trail", JSON.stringify(existing));
 
@@ -151,10 +215,12 @@ export default function POReviewPage() {
     setSubmitted(true);
   };
 
+  // ── Render ────────────────────────────────────────────────────────────────────
+
   return (
     <Box sx={{ maxWidth: 1200, mx: "auto", mt: 5, mb: 8, px: 3 }}>
 
-      {/* Page header */}
+      {/* Page header with back navigation and live status badge */}
       <Stack direction="row" alignItems="center" spacing={2} sx={{ mb: 4 }}>
         <Button
           onClick={() => navigate("/po")}
@@ -170,34 +236,53 @@ export default function POReviewPage() {
         >
           ← Back
         </Button>
+
         <Box>
-          <Typography sx={{ fontSize: 11, fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase", color: "#64748b" }}>
+          <Typography
+            sx={{
+              fontSize: 11,
+              fontWeight: 700,
+              letterSpacing: "1px",
+              textTransform: "uppercase",
+              color: "#64748b",
+            }}
+          >
             Human-in-the-Loop
           </Typography>
           <Typography sx={{ fontSize: 22, fontWeight: 700 }}>
             Purchase Order Approval Review
           </Typography>
         </Box>
+
+        {/* Status badge updates to reflect the recorded decision after submit */}
         <Box sx={{ ml: "auto" }}>
-          <StatusBadge status={submitted && auditRecord ? auditRecord.approvalStatus : "PENDING_REVIEW"} />
+          <StatusBadge
+            status={
+              submitted && auditRecord
+                ? auditRecord.approvalStatus
+                : "PENDING_REVIEW"
+            }
+          />
         </Box>
       </Stack>
 
       <Grid container spacing={3}>
 
-        {/* ── LEFT COLUMN ── */}
+        {/* ── Left column: read-only PO context ── */}
         <Grid item xs={12} md={5}>
           <Stack spacing={3}>
 
-            {/* PO Summary */}
+            {/* PO identification and logistics details */}
             <Paper elevation={0} sx={sectionCard}>
-              <Typography sx={{ fontSize: 14, fontWeight: 700, mb: 2 }}>PO Summary</Typography>
+              <Typography sx={{ fontSize: 14, fontWeight: 700, mb: 2 }}>
+                PO Summary
+              </Typography>
               <Divider sx={{ mb: 2 }} />
               <Stack spacing={0}>
-                <InfoRow label="PO Number" value={nav.poId != null ? `#${nav.poId}` : "—"} />
-                <InfoRow label="Supplier"  value={nav.supplier || "—"} />
-                <InfoRow label="Origin"    value={nav.origin || "—"} />
-                <InfoRow label="Destination" value={nav.destination || "—"} />
+                <InfoRow label="PO Number"          value={nav.poId != null ? `#${nav.poId}` : "—"} />
+                <InfoRow label="Supplier"           value={nav.supplier || "—"} />
+                <InfoRow label="Origin"             value={nav.origin || "—"} />
+                <InfoRow label="Destination"        value={nav.destination || "—"} />
                 <InfoRow label="Financial Exposure" value={`$${nav.exposure.toLocaleString()}`} />
                 <InfoRow label="Delay Prediction"   value={`${nav.delay} days`} />
                 <InfoRow
@@ -222,37 +307,94 @@ export default function POReviewPage() {
               </Stack>
             </Paper>
 
-            {/* AI Recommendation */}
+            {/* AI recommendation — predicted metrics, recommended action, and agent reasoning */}
             <Paper elevation={0} sx={sectionCard}>
-              <Typography sx={{ fontSize: 14, fontWeight: 700, mb: 2 }}>AI Recommendation</Typography>
+              <Typography sx={{ fontSize: 14, fontWeight: 700, mb: 2 }}>
+                AI Recommendation
+              </Typography>
               <Divider sx={{ mb: 2 }} />
 
+              {/* Compact metric tiles */}
               <Grid container spacing={2} sx={{ mb: 2 }}>
                 <Grid item xs={6}>
-                  <Box sx={{ p: 1.5, backgroundColor: "#f8fafc", borderRadius: "10px", border: "1px solid #e5e7eb", textAlign: "center" }}>
-                    <Typography sx={{ fontSize: 11, color: "#64748b" }}>Predicted Delay</Typography>
-                    <Typography sx={{ fontSize: 18, fontWeight: 700 }}>{nav.delay}d</Typography>
+                  <Box
+                    sx={{
+                      p: 1.5,
+                      backgroundColor: "#f8fafc",
+                      borderRadius: "10px",
+                      border: "1px solid #e5e7eb",
+                      textAlign: "center",
+                    }}
+                  >
+                    <Typography sx={{ fontSize: 11, color: "#64748b" }}>
+                      Predicted Delay
+                    </Typography>
+                    <Typography sx={{ fontSize: 18, fontWeight: 700 }}>
+                      {nav.delay}d
+                    </Typography>
                   </Box>
                 </Grid>
                 <Grid item xs={6}>
-                  <Box sx={{ p: 1.5, backgroundColor: "#f8fafc", borderRadius: "10px", border: "1px solid #e5e7eb", textAlign: "center" }}>
-                    <Typography sx={{ fontSize: 11, color: "#64748b" }}>Exposure</Typography>
-                    <Typography sx={{ fontSize: 18, fontWeight: 700 }}>${(nav.exposure / 1000).toFixed(0)}k</Typography>
+                  <Box
+                    sx={{
+                      p: 1.5,
+                      backgroundColor: "#f8fafc",
+                      borderRadius: "10px",
+                      border: "1px solid #e5e7eb",
+                      textAlign: "center",
+                    }}
+                  >
+                    <Typography sx={{ fontSize: 11, color: "#64748b" }}>
+                      Exposure
+                    </Typography>
+                    <Typography sx={{ fontSize: 18, fontWeight: 700 }}>
+                      ${(nav.exposure / 1000).toFixed(0)}k
+                    </Typography>
                   </Box>
                 </Grid>
               </Grid>
 
-              <Box sx={{ p: 2, backgroundColor: "#eff6ff", borderRadius: "10px", border: "1px solid #bfdbfe", mb: nav.agentReasoning ? 2 : 0 }}>
-                <Typography sx={{ fontSize: 11, fontWeight: 600, color: "#1e40af", mb: 0.5 }}>Recommended Action</Typography>
-                <Typography sx={{ fontSize: 13, color: "#1e3a8a", fontWeight: 600, textTransform: "capitalize" }}>
+              {/* Recommended action chip */}
+              <Box
+                sx={{
+                  p: 2,
+                  backgroundColor: "#eff6ff",
+                  borderRadius: "10px",
+                  border: "1px solid #bfdbfe",
+                  mb: nav.agentReasoning ? 2 : 0,
+                }}
+              >
+                <Typography sx={{ fontSize: 11, fontWeight: 600, color: "#1e40af", mb: 0.5 }}>
+                  Recommended Action
+                </Typography>
+                <Typography
+                  sx={{
+                    fontSize: 13,
+                    color: "#1e3a8a",
+                    fontWeight: 600,
+                    textTransform: "capitalize",
+                  }}
+                >
                   {(nav.aiRecommendation || "—").replace(/_/g, " ")}
                 </Typography>
               </Box>
 
+              {/* LangGraph agent reasoning — shown only when the agent ran successfully */}
               {nav.agentReasoning && (
-                <Box sx={{ p: 2, backgroundColor: "#f9fafb", borderRadius: "10px", border: "1px solid #e5e7eb" }}>
-                  <Typography sx={{ fontSize: 11, fontWeight: 600, color: "#64748b", mb: 0.5 }}>Agent Reasoning</Typography>
-                  <Typography sx={{ fontSize: 13, color: "#475569", lineHeight: 1.6 }}>{nav.agentReasoning}</Typography>
+                <Box
+                  sx={{
+                    p: 2,
+                    backgroundColor: "#f9fafb",
+                    borderRadius: "10px",
+                    border: "1px solid #e5e7eb",
+                  }}
+                >
+                  <Typography sx={{ fontSize: 11, fontWeight: 600, color: "#64748b", mb: 0.5 }}>
+                    Agent Reasoning
+                  </Typography>
+                  <Typography sx={{ fontSize: 13, color: "#475569", lineHeight: 1.6 }}>
+                    {nav.agentReasoning}
+                  </Typography>
                 </Box>
               )}
             </Paper>
@@ -260,18 +402,22 @@ export default function POReviewPage() {
           </Stack>
         </Grid>
 
-        {/* ── RIGHT COLUMN ── */}
+        {/* ── Right column: human decision form ── */}
         <Grid item xs={12} md={7}>
           <Paper elevation={0} sx={{ ...sectionCard, height: "100%" }}>
-            <Typography sx={{ fontSize: 14, fontWeight: 700, mb: 2 }}>Human Decision</Typography>
+            <Typography sx={{ fontSize: 14, fontWeight: 700, mb: 2 }}>
+              Human Decision
+            </Typography>
             <Divider sx={{ mb: 3 }} />
 
             {!submitted ? (
               <Stack spacing={3}>
 
-                {/* Approver name */}
+                {/* Approver identity */}
                 <Box>
-                  <Typography sx={{ fontSize: 13, fontWeight: 600, mb: 1 }}>Approver Name</Typography>
+                  <Typography sx={{ fontSize: 13, fontWeight: 600, mb: 1 }}>
+                    Approver Name
+                  </Typography>
                   <TextField
                     fullWidth
                     size="small"
@@ -282,32 +428,48 @@ export default function POReviewPage() {
                   />
                 </Box>
 
-                {/* Decision options */}
+                {/* Decision type selector */}
                 <Box>
-                  <Typography sx={{ fontSize: 13, fontWeight: 600, mb: 1 }}>Decision</Typography>
+                  <Typography sx={{ fontSize: 13, fontWeight: 600, mb: 1 }}>
+                    Decision
+                  </Typography>
                   <RadioGroup
                     value={decisionType}
-                    onChange={(e) => setDecisionType(e.target.value as typeof decisionType)}
+                    onChange={(e) =>
+                      setDecisionType(e.target.value as typeof decisionType)
+                    }
                   >
                     {[
-                      { value: "approve",  label: "Approve AI recommendation" },
-                      { value: "modify",   label: "Modify recommendation" },
-                      { value: "reject",   label: "Reject recommendation" },
-                      { value: "escalate", label: "Escalate for further review" },
+                      { value: "approve",  label: "Approve AI recommendation"    },
+                      { value: "modify",   label: "Modify recommendation"         },
+                      { value: "reject",   label: "Reject recommendation"         },
+                      { value: "escalate", label: "Escalate for further review"   },
                     ].map((opt) => (
                       <FormControlLabel
                         key={opt.value}
                         value={opt.value}
-                        control={<Radio size="small" sx={{ color: "#1d4ed8", "&.Mui-checked": { color: "#1d4ed8" } }} />}
-                        label={<Typography sx={{ fontSize: 13 }}>{opt.label}</Typography>}
+                        control={
+                          <Radio
+                            size="small"
+                            sx={{
+                              color: "#1d4ed8",
+                              "&.Mui-checked": { color: "#1d4ed8" },
+                            }}
+                          />
+                        }
+                        label={
+                          <Typography sx={{ fontSize: 13 }}>{opt.label}</Typography>
+                        }
                         sx={{
                           mb: 0.5,
                           px: 1.5,
                           py: 0.5,
                           borderRadius: "10px",
                           border: "1px solid",
-                          borderColor: decisionType === opt.value ? "#bfdbfe" : "#f1f5f9",
-                          backgroundColor: decisionType === opt.value ? "#eff6ff" : "transparent",
+                          borderColor:
+                            decisionType === opt.value ? "#bfdbfe" : "#f1f5f9",
+                          backgroundColor:
+                            decisionType === opt.value ? "#eff6ff" : "transparent",
                           mx: 0,
                           transition: "all 0.15s",
                         }}
@@ -316,10 +478,12 @@ export default function POReviewPage() {
                   </RadioGroup>
                 </Box>
 
-                {/* Modified action field */}
+                {/* Modified action field — only visible when "Modify" is selected */}
                 {decisionType === "modify" && (
                   <Box>
-                    <Typography sx={{ fontSize: 13, fontWeight: 600, mb: 1 }}>Modified Action</Typography>
+                    <Typography sx={{ fontSize: 13, fontWeight: 600, mb: 1 }}>
+                      Modified Action
+                    </Typography>
                     <TextField
                       fullWidth
                       size="small"
@@ -331,9 +495,11 @@ export default function POReviewPage() {
                   </Box>
                 )}
 
-                {/* Notes */}
+                {/* Free-text justification / instructions for the operations team */}
                 <Box>
-                  <Typography sx={{ fontSize: 13, fontWeight: 600, mb: 1 }}>Approver Notes</Typography>
+                  <Typography sx={{ fontSize: 13, fontWeight: 600, mb: 1 }}>
+                    Approver Notes
+                  </Typography>
                   <TextField
                     fullWidth
                     multiline
@@ -345,7 +511,7 @@ export default function POReviewPage() {
                   />
                 </Box>
 
-                {/* Action buttons */}
+                {/* Approve / Reject / Escalate action buttons */}
                 <Stack direction="row" spacing={2} sx={{ pt: 1 }}>
                   <Button
                     onClick={() => handleSubmit("approve")}
@@ -357,11 +523,14 @@ export default function POReviewPage() {
                       py: 1.2,
                       background: "linear-gradient(135deg, #15803d, #16a34a)",
                       color: "#fff",
-                      "&:hover": { background: "linear-gradient(135deg, #166534, #15803d)" },
+                      "&:hover": {
+                        background: "linear-gradient(135deg, #166534, #15803d)",
+                      },
                     }}
                   >
                     {decisionType === "modify" ? "Override & Approve" : "Approve"}
                   </Button>
+
                   <Button
                     onClick={() => handleSubmit("reject")}
                     sx={{
@@ -378,6 +547,7 @@ export default function POReviewPage() {
                   >
                     Reject
                   </Button>
+
                   <Button
                     onClick={() => handleSubmit("escalate")}
                     sx={{
@@ -399,9 +569,16 @@ export default function POReviewPage() {
               </Stack>
             ) : (
 
-              /* ── Audit trail ── */
+              // Post-submission: confirmation banner + full audit record
               <Stack spacing={2}>
-                <Box sx={{ p: 2, backgroundColor: "#f0fdf4", borderRadius: "12px", border: "1px solid #bbf7d0" }}>
+                <Box
+                  sx={{
+                    p: 2,
+                    backgroundColor: "#f0fdf4",
+                    borderRadius: "12px",
+                    border: "1px solid #bbf7d0",
+                  }}
+                >
                   <Typography sx={{ fontSize: 13, fontWeight: 700, color: "#15803d", mb: 0.5 }}>
                     Decision recorded successfully
                   </Typography>
@@ -410,15 +587,37 @@ export default function POReviewPage() {
                   </Typography>
                 </Box>
 
+                {/* Audit trail record — mirrors what was written to localStorage */}
                 {auditRecord && (
-                  <Paper elevation={0} sx={{ p: 3, borderRadius: "14px", border: "1px solid #e5e7eb", backgroundColor: "#f9fafb" }}>
-                    <Typography sx={{ fontSize: 13, fontWeight: 700, mb: 2 }}>Audit Trail</Typography>
+                  <Paper
+                    elevation={0}
+                    sx={{
+                      p: 3,
+                      borderRadius: "14px",
+                      border: "1px solid #e5e7eb",
+                      backgroundColor: "#f9fafb",
+                    }}
+                  >
+                    <Typography sx={{ fontSize: 13, fontWeight: 700, mb: 2 }}>
+                      Audit Trail
+                    </Typography>
                     <Stack spacing={1.5}>
-                      <InfoRow label="AI Recommendation" value={(auditRecord.aiRecommendation || "—").replace(/_/g, " ")} />
-                      <InfoRow label="Human Final Action" value={(auditRecord.finalDecision || "—").replace(/_/g, " ")} />
-                      <InfoRow label="Status" value={<StatusBadge status={auditRecord.approvalStatus} />} />
+                      <InfoRow
+                        label="AI Recommendation"
+                        value={(auditRecord.aiRecommendation || "—").replace(/_/g, " ")}
+                      />
+                      <InfoRow
+                        label="Human Final Action"
+                        value={(auditRecord.finalDecision || "—").replace(/_/g, " ")}
+                      />
+                      <InfoRow
+                        label="Status"
+                        value={<StatusBadge status={auditRecord.approvalStatus} />}
+                      />
                       <InfoRow label="Approved By" value={auditRecord.approver || "—"} />
-                      {auditRecord.notes && <InfoRow label="Notes" value={auditRecord.notes} />}
+                      {auditRecord.notes && (
+                        <InfoRow label="Notes" value={auditRecord.notes} />
+                      )}
                       <InfoRow
                         label="Timestamp"
                         value={new Date(auditRecord.createdAt).toLocaleString()}

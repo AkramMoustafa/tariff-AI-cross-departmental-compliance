@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite --port 8501",
     "build": "vite build",
-    "preview": "vite preview --host 0.0.0.0 --port ${PORT:-8501}"
+    "preview": "vite preview --host 0.0.0.0 --port ${PORT:-8501}",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@deck.gl/layers": "^9.2.11",
@@ -64,6 +66,7 @@
     "postcss": "^8.5.6",
     "tailwindcss": "^3.4.18",
     "typescript": "^5.6.2",
-    "vite": "^7.1.9"
+    "vite": "^7.1.9",
+    "vitest": "^2.1.9"
   }
 }

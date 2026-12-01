@@ -1,4 +1,22 @@
+/**
+ * new.tsx — PurchaseOrderRiskPage
+ *
+ * Pre-approval risk dashboard comparing two supplier options for a single PO.
+ * The system flags the order when Supplier A carries significantly more tariff
+ * and delay risk than Supplier B, and suggests switching before approval.
+ *
+ * Features:
+ *  - System decision block with block / approve / escalate actions
+ *  - KPI summary cards (exposure, tariff, delay impact, potential savings)
+ *  - Side-by-side supplier comparison with delay driver breakdown
+ *  - Override justification capture when the user opts to approve anyway
+ *
+ * Note: `poData` is currently static demo data. Replace with a live API call
+ * keyed on the PO ID to make the page fully dynamic.
+ */
 import React, { useState } from "react";
+
+// ── Static demo data ──────────────────────────────────────────────────────────
 
 const poData = {
   id: "PO-20481",
@@ -12,13 +30,15 @@ const poData = {
     delayDays: 9,
     exposure: 42750,
 
+    /** Predicted delay broken down by contributing risk driver (days). */
     delayBreakdown: [
-      { label: "Port congestion", value: 3.2 },
+      { label: "Port congestion",   value: 3.2 },
       { label: "Supplier reliability", value: 2.5 },
-      { label: "Weather risk", value: 1.8 },
+      { label: "Weather risk",      value: 1.8 },
       { label: "Geopolitical risk", value: 1.5 },
     ],
 
+    /** Estimated cost impact of the predicted delay in USD. */
     delayCost: 12300,
   },
 
@@ -29,23 +49,28 @@ const poData = {
     exposure: 14300,
 
     delayBreakdown: [
-      { label: "Port congestion", value: 1.5 },
+      { label: "Port congestion",   value: 1.5 },
       { label: "Supplier reliability", value: 0.8 },
-      { label: "Weather risk", value: 0.5 },
+      { label: "Weather risk",      value: 0.5 },
       { label: "Geopolitical risk", value: 0.2 },
     ],
 
     delayCost: 4200,
   },
 
+  /** Total avoidable cost by switching from Supplier A to Supplier B. */
   savings: 28450,
+  /** ML model confidence score for this recommendation (0–1). */
   confidence: 0.91,
 };
+
+// ── Component ─────────────────────────────────────────────────────────────────
 
 export default function PurchaseOrderRiskPage() {
   const [decision, setDecision] = useState<"blocked" | "approved">("blocked");
   const [overrideReason, setOverrideReason] = useState("");
 
+  /** Day difference between suppliers — shown in the decision headline. */
   const delayDifference =
     poData.supplierA.delayDays - poData.supplierB.delayDays;
 
@@ -53,7 +78,7 @@ export default function PurchaseOrderRiskPage() {
     <div className="min-h-screen bg-zinc-50 text-zinc-900 p-6 md:p-10">
       <div className="max-w-7xl mx-auto space-y-8">
 
-        {/* HEADER */}
+        {/* Page header — PO identity and context */}
         <div className="flex justify-between items-end">
           <div>
             <p className="text-sm uppercase tracking-widest text-zinc-500">
@@ -68,6 +93,7 @@ export default function PurchaseOrderRiskPage() {
             </p>
           </div>
 
+          {/* PO summary badge */}
           <div className="bg-white border rounded-xl p-4">
             <p className="text-sm text-zinc-500">PO</p>
             <p className="font-semibold">{poData.id}</p>
@@ -76,7 +102,7 @@ export default function PurchaseOrderRiskPage() {
           </div>
         </div>
 
-        {/* 🔥 DECISION BLOCK */}
+        {/* System decision block — recommendation + action buttons */}
         <div className="bg-red-50 border border-red-200 rounded-2xl p-6">
           <p className="text-sm uppercase text-red-700 font-semibold">
             System Decision
@@ -117,10 +143,10 @@ export default function PurchaseOrderRiskPage() {
           </div>
         </div>
 
-        {/* KPI */}
+        {/* KPI summary cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <Card title="Exposure" value={`$${poData.supplierA.exposure.toLocaleString()}`} />
-          <Card title="Tariff" value={`$${poData.supplierA.tariff.toLocaleString()}`} />
+          <Card title="Exposure"     value={`$${poData.supplierA.exposure.toLocaleString()}`} />
+          <Card title="Tariff"       value={`$${poData.supplierA.tariff.toLocaleString()}`} />
           <Card
             title="Delay Impact"
             value={`${poData.supplierA.delayDays} days`}
@@ -133,13 +159,13 @@ export default function PurchaseOrderRiskPage() {
           />
         </div>
 
-        {/* SUPPLIER COMPARISON */}
+        {/* Side-by-side supplier comparison */}
         <div className="grid md:grid-cols-2 gap-6">
           <SupplierCard title="Supplier A" data={poData.supplierA} bad />
           <SupplierCard title="Supplier B" data={poData.supplierB} good />
         </div>
 
-        {/* 🔥 OVERRIDE */}
+        {/* Override justification — visible only when the user chooses to approve */}
         {decision === "approved" && (
           <div className="bg-white border rounded-xl p-6">
             <p className="font-semibold">Override Justification Required</p>
@@ -162,8 +188,12 @@ export default function PurchaseOrderRiskPage() {
   );
 }
 
-/* 🔧 COMPONENTS */
+// ── Sub-components ────────────────────────────────────────────────────────────
 
+/**
+ * Generic KPI metric card.
+ * `highlight` applies a green accent — used for the savings figure.
+ */
 const Card = ({ title, value, subtitle, highlight = false }: any) => (
   <div className={`p-5 rounded-xl border ${highlight ? "bg-emerald-50 border-emerald-200" : "bg-white"}`}>
     <p className="text-sm text-zinc-500">{title}</p>
@@ -175,6 +205,11 @@ const Card = ({ title, value, subtitle, highlight = false }: any) => (
   </div>
 );
 
+/**
+ * Supplier comparison card showing tariff, delay probability, expected delay,
+ * and a breakdown of contributing delay drivers.
+ * `bad` applies a red accent (Supplier A); `good` applies green (Supplier B).
+ */
 const SupplierCard = ({ title, data, bad, good }: any) => (
   <div className={`p-5 rounded-xl border ${bad ? "bg-red-50 border-red-200" : "bg-emerald-50 border-emerald-200"}`}>
     <p className="text-sm text-zinc-500">{title}</p>
@@ -182,6 +217,7 @@ const SupplierCard = ({ title, data, bad, good }: any) => (
       {bad ? "Reject" : "Approve candidate"}
     </p>
 
+    {/* Key metrics */}
     <div className="mt-4 space-y-2 text-sm">
       <div className="flex justify-between">
         <span>Tariff</span>
@@ -201,11 +237,9 @@ const SupplierCard = ({ title, data, bad, good }: any) => (
       </div>
     </div>
 
-    {/* 🔥 DELAY BREAKDOWN */}
+    {/* Per-driver delay breakdown */}
     <div className="mt-5">
-      <p className="text-xs uppercase text-zinc-500 mb-2">
-        Delay Drivers
-      </p>
+      <p className="text-xs uppercase text-zinc-500 mb-2">Delay Drivers</p>
 
       <div className="space-y-2">
         {data.delayBreakdown.map((item: any, i: number) => (
@@ -217,7 +251,7 @@ const SupplierCard = ({ title, data, bad, good }: any) => (
       </div>
     </div>
 
-    {/* 🔥 DELAY COST */}
+    {/* Total cost impact of predicted delay */}
     <div className="mt-4 text-sm text-zinc-700">
       Delay Impact:{" "}
       <span className="font-semibold">

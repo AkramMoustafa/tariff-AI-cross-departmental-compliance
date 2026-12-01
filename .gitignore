@@ -111,3 +111,16 @@ filehub_uploads/
 .env
 cfr_data/**/*.xml
 cfr_data/ecfr_titles_2025-12-01/
+# Claude Code local settings
+.claude/settings.local.json
+
+# Chapter 99 ingestion pipeline — all outputs are regenerable from the PDF.
+# Keep source code tracked; keep extracted/run artifacts out of git.
+ch99_*.json
+extraction_failures/
+extraction_failures_*/
+ingestion_runs/
+# Chapter 99 PDFs are large (10-15MB) and change on every USITC revision.
+# Store source PDFs out-of-band (S3, Drive) rather than in git.
+src/api/NewTariffEngine/Section301/Chapter 99_*.pdf
+src/api/NewTariffEngine/Section301/China Tariffs_*.pdf

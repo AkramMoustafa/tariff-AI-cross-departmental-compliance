@@ -1,9 +1,23 @@
+/**
+ * FinalAnalysisCard.tsx
+ *
+ * Summary card shown at the end of the PO review workflow.
+ * Displays the three key AI outputs — risk level, predicted delay,
+ * and financial exposure — alongside the recommended remediation action.
+ *
+ * Risk level drives the accent colour: red (HIGH), amber (MEDIUM), green (LOW).
+ */
 import React, { useState } from "react";
 import { Box, Typography, Chip, Grid } from "@mui/material";
+
 type Props = {
+  /** Categorical risk level returned by the prediction model. */
   riskLevel: "LOW" | "MEDIUM" | "HIGH";
+  /** Predicted shipment delay in days. */
   delay: number;
+  /** Estimated financial exposure in USD. */
   exposure: number;
+  /** AI-generated recommended mitigation action. */
   action: string;
 };
 
@@ -12,7 +26,8 @@ export default function FinalAnalysisCard({
   delay,
   exposure,
   action,
-}: Props){
+}: Props) {
+  /** Map risk level to its semantic accent colour. */
   const riskColor =
     riskLevel === "HIGH"
       ? "#dc2626"
@@ -24,22 +39,22 @@ export default function FinalAnalysisCard({
     <Box
       sx={{
         p: 4,
-        width: "100%", 
+        width: "100%",
         borderRadius: "16px",
-        mx: "auto",    
-        maxWidth: "1200px", 
+        mx: "auto",
+        maxWidth: "1200px",
         border: "1px solid #e5e7eb",
         backgroundColor: "#ffffff",
         boxShadow: "0 10px 30px rgba(0,0,0,0.06)",
         mb: 5,
       }}
     >
-      {/* Header */}
+      {/* Card heading */}
       <Typography fontWeight={600} mb={2}>
         AI Risk Analysis
       </Typography>
 
-      {/* Top Metrics */}
+      {/* Top-level metrics: risk level, predicted delay, financial exposure */}
       <Grid container spacing={3} mb={3}>
         <Grid item xs={12} md={4}>
           <Typography fontSize={12} color="#64748b">
@@ -61,7 +76,7 @@ export default function FinalAnalysisCard({
             Predicted Delay
           </Typography>
           <Typography fontWeight={600} mt={1}>
-            {delay} days
+            {(delay / 10).toFixed(2)} days
           </Typography>
         </Grid>
 
@@ -75,7 +90,7 @@ export default function FinalAnalysisCard({
         </Grid>
       </Grid>
 
-      {/* Recommendation */}
+      {/* AI-generated recommended remediation action */}
       <Box
         sx={{
           p: 3,
