@@ -1,7 +1,7 @@
 torch
 numpy
 pandas
-scikit-learn
+scikit-learn==1.6.1  # src/ml/action_model.pkl was saved with 1.6.1
 joblib
 matplotlib
 
@@ -28,3 +28,4 @@ boto3
 stripe
 neo4j
 apscheduler
+xgboost==3.2.0  # src/ml/xgb_model.pkl needs it to unpickle
