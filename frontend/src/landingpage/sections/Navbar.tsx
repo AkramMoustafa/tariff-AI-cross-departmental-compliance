@@ -5,15 +5,16 @@ type Props = {
 };
 
 const NAV_ITEMS = [
-  { label: "What it does", href: "#how" },
-  { label: "Why it is different", href: "#why" },
-  { label: "Pricing", href: "#pricing" },
+  { label: "How it works", href: "#how" },
+  { label: "What Nomi covers", href: "#features" },
+  { label: "Why Nomi", href: "#why" },
+  { label: "Pricing", href: "/pricing" },
 ];
 
 function handleContactSales() {
-  const subject = encodeURIComponent("Enterprise Plan Inquiry");
+  const subject = encodeURIComponent("Nomi — Enterprise Inquiry");
   const body = encodeURIComponent(
-    `Hello Sales,\n\nI would like to learn more about NomiAI.\n\nCompany:\nTeam size:\nUse case:\n\nThanks,`,
+    `Hi Nomi team,\n\nI'd like to learn more about putting Nomi to work on our supply chain.\n\nCompany:\nTeam size:\nUse case:\n\nThanks,`,
   );
   window.location.href = `mailto:sales@nomioc.com?subject=${subject}&body=${body}`;
 }
@@ -31,10 +32,16 @@ export default function Navbar({ scrolled }: Props) {
           right: 0,
           zIndex: 50,
           background: scrolled
-            ? "rgba(247, 243, 236, 0.92)"
-            : "var(--nomi-paper)",
-          borderBottom: "1px solid var(--nomi-rule)",
-          transition: "background-color 0.3s ease",
+            ? "rgba(255, 255, 255, 0.82)"
+            : "rgba(255, 255, 255, 0.6)",
+          backdropFilter: "saturate(180%) blur(14px)",
+          WebkitBackdropFilter: "saturate(180%) blur(14px)",
+          borderBottom: scrolled
+            ? "1px solid var(--nomi-rule)"
+            : "1px solid transparent",
+          transition:
+            "background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease",
+          boxShadow: scrolled ? "var(--nomi-shadow-sm)" : "none",
         }}
       >
         <div
@@ -43,17 +50,18 @@ export default function Navbar({ scrolled }: Props) {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            height: 64,
+            height: 68,
           }}
         >
           <a
-            href="#"
+            href="/"
+            aria-label="Nomi — home"
             style={{
               display: "inline-flex",
-              alignItems: "baseline",
+              alignItems: "center",
               gap: 10,
               textDecoration: "none",
-              borderBottom: "none",
+              color: "var(--nomi-ink)",
             }}
           >
             <span
@@ -62,26 +70,30 @@ export default function Navbar({ scrolled }: Props) {
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
-                width: 28,
-                height: 28,
+                width: 30,
+                height: 30,
                 background: "var(--nomi-ink)",
-                color: "var(--nomi-paper)",
-                fontFamily: "var(--nomi-font-serif)",
-                fontSize: 15,
+                color: "#ffffff",
+                fontFamily: "var(--nomi-font-sans)",
+                fontSize: 14,
+                fontWeight: 700,
                 lineHeight: 1,
+                borderRadius: "var(--nomi-radius-sm)",
+                letterSpacing: "-0.02em",
               }}
             >
               N
             </span>
             <span
               style={{
-                fontFamily: "var(--nomi-font-serif)",
-                fontSize: "1.15rem",
-                letterSpacing: "0.02em",
+                fontFamily: "var(--nomi-font-sans)",
+                fontSize: "1.05rem",
+                fontWeight: 650,
+                letterSpacing: "-0.015em",
                 color: "var(--nomi-ink)",
               }}
             >
-              NomiAI
+              Nomi
             </span>
           </a>
 
@@ -101,7 +113,8 @@ export default function Navbar({ scrolled }: Props) {
                   href={it.href}
                   style={{
                     fontSize: "0.9rem",
-                    color: "var(--nomi-ink)",
+                    fontWeight: 500,
+                    color: "var(--nomi-ink-muted)",
                     letterSpacing: 0,
                   }}
                 >
@@ -119,8 +132,9 @@ export default function Navbar({ scrolled }: Props) {
               href="/signin"
               style={{
                 fontSize: "0.9rem",
+                fontWeight: 500,
                 color: "var(--nomi-ink-muted)",
-                padding: "0.4rem 0.75rem",
+                padding: "0.5rem 0.85rem",
               }}
             >
               Sign in
@@ -129,9 +143,9 @@ export default function Navbar({ scrolled }: Props) {
               className="nomi-btn-primary"
               type="button"
               onClick={handleContactSales}
-              style={{ padding: "0.55rem 1rem", fontSize: "0.85rem" }}
+              style={{ padding: "0.55rem 1.05rem", fontSize: "0.88rem" }}
             >
-              Contact sales
+              Book a walkthrough
             </button>
           </div>
 
@@ -143,9 +157,13 @@ export default function Navbar({ scrolled }: Props) {
             style={{
               display: "none",
               background: "transparent",
-              border: "1px solid var(--nomi-ink)",
+              border: "1px solid var(--nomi-rule-strong)",
               color: "var(--nomi-ink)",
-              padding: "6px 10px",
+              padding: "6px 12px",
+              borderRadius: "var(--nomi-radius-sm)",
+              fontFamily: "var(--nomi-font-sans)",
+              fontSize: "0.85rem",
+              fontWeight: 500,
               cursor: "pointer",
             }}
           >
@@ -168,9 +186,10 @@ export default function Navbar({ scrolled }: Props) {
                 onClick={() => setOpen(false)}
                 style={{
                   display: "block",
-                  padding: "0.6rem 0",
+                  padding: "0.7rem 0",
                   color: "var(--nomi-ink)",
                   fontSize: "0.95rem",
+                  fontWeight: 500,
                 }}
               >
                 {it.label}
@@ -180,12 +199,16 @@ export default function Navbar({ scrolled }: Props) {
               style={{
                 display: "flex",
                 gap: "0.75rem",
-                paddingTop: "0.75rem",
+                paddingTop: "0.9rem",
                 borderTop: "1px solid var(--nomi-rule)",
                 marginTop: "0.5rem",
               }}
             >
-              <a href="/signin" className="nomi-btn-ghost" style={{ flex: 1 }}>
+              <a
+                href="/signin"
+                className="nomi-btn-ghost"
+                style={{ flex: 1, textDecoration: "none" }}
+              >
                 Sign in
               </a>
               <button
@@ -194,7 +217,7 @@ export default function Navbar({ scrolled }: Props) {
                 className="nomi-btn-primary"
                 style={{ flex: 1 }}
               >
-                Contact sales
+                Book a walkthrough
               </button>
             </div>
           </div>
@@ -202,7 +225,7 @@ export default function Navbar({ scrolled }: Props) {
       </nav>
 
       <style>{`
-        @media (max-width: 820px) {
+        @media (max-width: 900px) {
           .nomi-nav-links, .nomi-nav-actions { display: none !important; }
           .nomi-nav-burger { display: inline-flex !important; }
         }

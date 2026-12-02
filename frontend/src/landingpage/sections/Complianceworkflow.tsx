@@ -3,72 +3,99 @@ import { motion } from "framer-motion";
 const STEPS = [
   {
     n: "01",
-    title: "Describe the line.",
-    body: "Paste a description, upload a spreadsheet, or wire the API to your ERP. Origin, quantity, and value in seconds.",
+    title: "Hand Nomi the PO.",
+    body: "Upload a spreadsheet, forward a supplier email, or point Nomi at your ERP. Nomi extracts the lines, origin, quantities, and supplier in one pass.",
   },
   {
     n: "02",
-    title: "Classify the HS code.",
-    body: "An AI classifier suggests the HS code with a confidence score. The user confirms or overrides before the duty calc runs.",
+    title: "Nomi runs the full review.",
+    body: "HS classification with confidence scores. Landed cost with every Chapter 99 surcharge resolved. OFAC and country risk screened against the supplier. Every finding carries a citation.",
   },
   {
     n: "03",
-    title: "Return a landed cost.",
-    body: "Base duty, every applicable Chapter 99 surcharge, freight, insurance, and CBP fees — itemised, auditable, exportable.",
+    title: "You decide, Nomi documents.",
+    body: "Approve, reroute, or escalate. Nomi logs the decision, the reasoning, and the evidence — audit-ready without anyone having to open a spreadsheet.",
   },
 ];
 
 export default function ComplianceWorkflow() {
   return (
-    <section id="how" style={{ paddingTop: "7rem", paddingBottom: "7rem", background: "var(--nomi-paper-alt)", borderTop: "1px solid var(--nomi-rule)", borderBottom: "1px solid var(--nomi-rule)" }}>
+    <section
+      id="how"
+      style={{
+        paddingTop: "7rem",
+        paddingBottom: "7rem",
+        background: "var(--nomi-paper-alt)",
+        borderTop: "1px solid var(--nomi-rule)",
+        borderBottom: "1px solid var(--nomi-rule)",
+      }}
+    >
       <div className="nomi-container">
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.6 }}
-          style={{ maxWidth: "48ch", marginBottom: "4rem" }}
+          transition={{ duration: 0.55 }}
+          style={{ maxWidth: "50ch", marginBottom: "4rem" }}
         >
-          <p className="nomi-eyebrow" style={{ marginBottom: "1rem" }}>
-            How it works
+          <p className="nomi-eyebrow" style={{ marginBottom: "0.9rem" }}>
+            How Nomi works
           </p>
-          <h2>Three steps from a line item to a defensible number.</h2>
+          <h2>Three steps from a PO to a defensible decision.</h2>
         </motion.div>
 
         <ol style={{ listStyle: "none", padding: 0, margin: 0 }}>
           {STEPS.map((s, i) => (
             <motion.li
               key={s.n}
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-80px" }}
-              transition={{ duration: 0.55, delay: i * 0.08 }}
+              transition={{ duration: 0.5, delay: i * 0.08 }}
               style={{
                 display: "grid",
-                gridTemplateColumns: "120px 1fr",
-                gap: "clamp(1rem, 4vw, 3rem)",
+                gridTemplateColumns: "88px 1fr",
+                gap: "clamp(1rem, 4vw, 2.5rem)",
                 padding: "2.25rem 0",
                 borderTop: "1px solid var(--nomi-rule)",
                 borderBottom:
-                  i === STEPS.length - 1 ? "1px solid var(--nomi-rule)" : "none",
+                  i === STEPS.length - 1
+                    ? "1px solid var(--nomi-rule)"
+                    : "none",
               }}
             >
               <div
                 style={{
-                  fontFamily: "var(--nomi-font-serif)",
-                  fontSize: "2.5rem",
-                  lineHeight: 1,
-                  color: "var(--nomi-ink-faint)",
+                  display: "flex",
+                  alignItems: "flex-start",
                 }}
               >
-                {s.n}
+                <span
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: 44,
+                    height: 44,
+                    borderRadius: "var(--nomi-radius-md)",
+                    background: "var(--nomi-ink)",
+                    color: "#ffffff",
+                    fontFamily: "var(--nomi-font-sans)",
+                    fontSize: "0.95rem",
+                    fontWeight: 650,
+                    letterSpacing: "-0.01em",
+                  }}
+                >
+                  {s.n}
+                </span>
               </div>
               <div>
                 <h3
                   style={{
-                    fontSize: "1.55rem",
-                    lineHeight: 1.2,
-                    marginBottom: "0.6rem",
+                    fontSize: "1.5rem",
+                    lineHeight: 1.22,
+                    marginBottom: "0.7rem",
+                    color: "var(--nomi-ink)",
                   }}
                 >
                   {s.title}
@@ -76,9 +103,9 @@ export default function ComplianceWorkflow() {
                 <p
                   style={{
                     color: "var(--nomi-ink-muted)",
-                    fontSize: "1rem",
+                    fontSize: "1.02rem",
                     lineHeight: 1.65,
-                    maxWidth: "60ch",
+                    maxWidth: "62ch",
                   }}
                 >
                   {s.body}

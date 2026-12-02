@@ -155,10 +155,9 @@ export default function PoMockup() {
 
   return (
     <figure
-      aria-label="NomiAI PO review screen"
+      aria-label="Nomi PO review screen"
       style={{
-        background: "var(--nomi-paper-alt)",
-        border: "1px solid var(--nomi-rule)",
+        background: "var(--nomi-paper)",
         margin: 0,
       }}
     >
@@ -171,12 +170,21 @@ export default function PoMockup() {
           padding: "14px 20px",
           borderBottom: "1px solid var(--nomi-rule)",
           fontSize: "0.78rem",
-          letterSpacing: "0.04em",
-          color: "var(--nomi-ink-muted)",
+          letterSpacing: "0.06em",
+          color: "var(--nomi-ink-faint)",
           textTransform: "uppercase",
+          fontWeight: 600,
         }}
       >
-        <span style={{ fontFamily: "var(--nomi-font-serif)", fontSize: "0.95rem", textTransform: "none", letterSpacing: 0, color: "var(--nomi-ink)" }}>
+        <span
+          style={{
+            fontSize: "0.9rem",
+            textTransform: "none",
+            letterSpacing: "-0.01em",
+            color: "var(--nomi-ink)",
+            fontWeight: 600,
+          }}
+        >
           PO&nbsp;·&nbsp;2026&#8211;0487
         </span>
         <span>3 lines · preview</span>
@@ -192,21 +200,24 @@ export default function PoMockup() {
           borderBottom: "1px solid var(--nomi-rule)",
         }}
       >
-        <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
           <span
             style={{
-              fontSize: "0.7rem",
-              letterSpacing: "0.14em",
+              fontSize: "0.72rem",
+              letterSpacing: "0.12em",
               textTransform: "uppercase",
-              color: "var(--nomi-ink-muted)",
+              color: "var(--nomi-ink-faint)",
+              fontWeight: 600,
             }}
           >
             What if origin were
           </span>
           <span
             style={{
-              fontFamily: "var(--nomi-font-serif)",
-              fontSize: "1.3rem",
+              fontSize: "1.2rem",
+              fontWeight: 650,
+              letterSpacing: "-0.02em",
+              color: "var(--nomi-ink)",
             }}
           >
             {origin === "CN" ? "China → Vietnam" : "Vietnam → China"}
@@ -220,12 +231,14 @@ export default function PoMockup() {
             display: "inline-flex",
             alignItems: "center",
             gap: 10,
-            padding: "6px 10px",
-            background: "transparent",
-            border: "1px solid var(--nomi-ink)",
+            padding: "6px 12px",
+            background: "var(--nomi-paper-alt)",
+            border: "1px solid var(--nomi-rule-strong)",
             color: "var(--nomi-ink)",
-            font: "inherit",
+            fontFamily: "var(--nomi-font-sans)",
             fontSize: "0.85rem",
+            fontWeight: 600,
+            borderRadius: "var(--nomi-radius-sm)",
             cursor: "pointer",
           }}
         >
@@ -236,8 +249,9 @@ export default function PoMockup() {
               width: 36,
               height: 18,
               position: "relative",
-              background: "var(--nomi-paper)",
+              background: "#ffffff",
               border: "1px solid var(--nomi-rule-strong)",
+              borderRadius: "999px",
             }}
           >
             <motion.span
@@ -249,7 +263,8 @@ export default function PoMockup() {
                 left: origin === "CN" ? 1 : 19,
                 width: 14,
                 height: 14,
-                background: "var(--nomi-ink)",
+                background: "var(--nomi-accent)",
+                borderRadius: "999px",
               }}
             />
           </span>
@@ -295,7 +310,14 @@ export default function PoMockup() {
                     i === 0 ? "1px solid var(--nomi-rule)" : "1px solid var(--nomi-rule)",
                 }}
               >
-                <td style={{ padding: "14px 0", fontFamily: "var(--nomi-font-serif)" }}>
+                <td
+                  style={{
+                    padding: "14px 0",
+                    fontFamily: "var(--nomi-font-mono)",
+                    fontSize: "0.82rem",
+                    color: "var(--nomi-ink)",
+                  }}
+                >
                   {r.line.hs}
                 </td>
                 <td style={{ padding: "14px 0", color: "var(--nomi-ink-muted)" }}>
@@ -331,8 +353,9 @@ export default function PoMockup() {
                   padding: "16px 0 10px",
                   fontSize: "0.72rem",
                   textTransform: "uppercase",
-                  letterSpacing: "0.1em",
-                  color: "var(--nomi-ink-muted)",
+                  letterSpacing: "0.12em",
+                  color: "var(--nomi-ink-faint)",
+                  fontWeight: 600,
                 }}
               >
                 Landed total
@@ -341,8 +364,10 @@ export default function PoMockup() {
                 style={{
                   padding: "16px 0 10px",
                   textAlign: "right",
-                  fontFamily: "var(--nomi-font-serif)",
-                  fontSize: "1.3rem",
+                  fontSize: "1.25rem",
+                  fontWeight: 700,
+                  letterSpacing: "-0.02em",
+                  color: "var(--nomi-ink)",
                 }}
               >
                 <AnimatedNumber value={totals.landed} format={fmtUsd} />
@@ -366,12 +391,31 @@ export default function PoMockup() {
       >
         <span>
           Invoice vs. landed{" "}
-          <span style={{ color: "var(--nomi-ink)" }}>
+          <span style={{ color: "var(--nomi-ink)", fontWeight: 600 }}>
             <AnimatedNumber value={invoiceVsLanded} format={fmtUsd} />
           </span>{" "}
           (<AnimatedNumber value={invoiceDelta} format={(n) => `${n >= 0 ? "+" : ""}${n.toFixed(1)}%`} />)
         </span>
-        <span style={{ fontFamily: "var(--nomi-font-serif)", color: "var(--nomi-ink)" }}>
+        <span
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 6,
+            color: "var(--nomi-accent)",
+            fontWeight: 600,
+          }}
+        >
+          <span
+            aria-hidden
+            style={{
+              width: 6,
+              height: 6,
+              borderRadius: "999px",
+              background: "var(--nomi-accent)",
+              display: "inline-block",
+              boxShadow: "0 0 0 3px rgba(15, 107, 78, 0.18)",
+            }}
+          />
           Live calculation
         </span>
       </footer>

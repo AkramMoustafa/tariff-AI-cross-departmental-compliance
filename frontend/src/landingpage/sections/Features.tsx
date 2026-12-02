@@ -2,68 +2,89 @@ import { motion } from "framer-motion";
 
 const FEATURES = [
   {
-    title: "Every Chapter 99 surcharge, resolved.",
-    body: "Section 301, Section 232, Section 201, IEEPA, reciprocal tariffs. The engine joins every applicable provision against the HS code, origin, and date — not a hardcoded list.",
+    kicker: "Purchase orders",
+    title: "PO review, line by line.",
+    body: "Nomi reads every line, classifies the HS code with a confidence score, stacks the landed cost, and flags anything that needs a human. The whole review is one pass, not three handoffs.",
   },
   {
-    title: "Confidence-scored classification.",
-    body: "The classifier returns an HS code with a confidence score and the reasoning. Low confidence is surfaced for human review, not silently committed.",
+    kicker: "Suppliers",
+    title: "Automatic supplier screening.",
+    body: "Every supplier checked against the OFAC SDN list, country risk score, and your own concentration thresholds. Alerts when something changes — not just on onboarding.",
   },
   {
-    title: "A single defensible number.",
-    body: "Base duty, every surcharge, freight, insurance, and CBP fees stacked into one landed cost. Every line carries citations back to the HTS and the source PDF.",
+    kicker: "Tariffs",
+    title: "The duty engine, resolved.",
+    body: "Section 301, Section 232, Section 201, IEEPA, reciprocal tariffs — joined against HS, origin, and date. Not a hardcoded list. Nomi keeps up with USITC revisions so your team doesn't have to.",
   },
   {
-    title: "Point-in-time correctness.",
-    body: "USITC revises Chapter 99 several times a year. Historical POs stay valued against the duty rules that were in force on the date they were entered.",
+    kicker: "Audit trail",
+    title: "Citations on every number.",
+    body: "Every duty rate, every risk flag, every classification carries a citation back to the HTS entry, SDN hit, or source PDF. Nomi shows its work — so your auditor doesn't have to ask for it.",
   },
 ];
 
 export default function Features() {
   return (
-    <section id="features" style={{ paddingTop: "7rem", paddingBottom: "7rem" }}>
+    <section
+      id="features"
+      style={{ paddingTop: "7rem", paddingBottom: "7rem" }}
+    >
       <div className="nomi-container">
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.6 }}
-          style={{ maxWidth: "48ch", marginBottom: "4rem" }}
+          transition={{ duration: 0.55 }}
+          style={{ maxWidth: "50ch", marginBottom: "3.5rem" }}
         >
-          <p className="nomi-eyebrow" style={{ marginBottom: "1rem" }}>
-            What is inside
+          <p className="nomi-eyebrow" style={{ marginBottom: "0.9rem" }}>
+            What Nomi covers
           </p>
-          <h2>Landed-cost accuracy, by construction.</h2>
+          <h2>One AI employee. Four surfaces your team already spends hours on.</h2>
         </motion.div>
 
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-            gap: 0,
-            borderTop: "1px solid var(--nomi-rule)",
+            gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+            gap: "1.25rem",
           }}
         >
           {FEATURES.map((f, i) => (
             <motion.article
               key={f.title}
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.55, delay: i * 0.06 }}
+              transition={{ duration: 0.5, delay: i * 0.06 }}
               style={{
-                padding: "2.5rem 2rem 2.5rem 0",
-                borderBottom: "1px solid var(--nomi-rule)",
-                borderRight:
-                  (i + 1) % 2 === 0 ? "none" : "1px solid var(--nomi-rule)",
-                paddingLeft: (i + 1) % 2 === 0 ? "2rem" : 0,
+                padding: "1.75rem",
+                background: "var(--nomi-paper)",
+                border: "1px solid var(--nomi-rule)",
+                borderRadius: "var(--nomi-radius-lg)",
+                boxShadow: "var(--nomi-shadow-sm)",
+                display: "flex",
+                flexDirection: "column",
+                gap: "0.9rem",
               }}
+              whileHover={{ y: -2 }}
             >
+              <span
+                style={{
+                  fontSize: "0.72rem",
+                  fontWeight: 600,
+                  letterSpacing: "0.12em",
+                  textTransform: "uppercase",
+                  color: "var(--nomi-accent)",
+                }}
+              >
+                {f.kicker}
+              </span>
               <h3
                 style={{
-                  fontSize: "1.4rem",
+                  fontSize: "1.3rem",
                   lineHeight: 1.25,
-                  marginBottom: "0.75rem",
+                  color: "var(--nomi-ink)",
                 }}
               >
                 {f.title}
@@ -73,7 +94,6 @@ export default function Features() {
                   color: "var(--nomi-ink-muted)",
                   fontSize: "0.98rem",
                   lineHeight: 1.65,
-                  maxWidth: "52ch",
                 }}
               >
                 {f.body}
