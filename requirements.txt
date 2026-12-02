@@ -10,3 +10,20 @@ uvicorn
 python-dotenv
 
 sendgrid
+
+# API runtime deps (were missing -> ModuleNotFoundError on Render)
+openai
+langchain-openai
+langgraph
+requests
+sqlalchemy
+psycopg2-binary
+python-multipart
+PyPDF2
+pdfplumber
+reportlab
+passlib[argon2]
+boto3
+stripe
+neo4j
+apscheduler
