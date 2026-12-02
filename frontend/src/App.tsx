@@ -48,7 +48,6 @@ import SupplierAlerts from "./Supplier/notification"
 import SupplyChainMap from "./Supplier/SupplyChainMap"
 import ContactPage from "./dashboard/contact"
 import SuccessPage from "./dashboard/SuccessPage"
-import AnalyzeFlow from "./readiness/AnalyzeFlow"
 import { SHOW_ADVANCED } from "./featureFlags";
 export default function App() {
   return (
@@ -464,20 +463,6 @@ export default function App() {
         />
 
       {/* <Route path="/tariff" element={<TariffCalculator />} /> */}
-
-        {/* Upload-first analysis flow — parallel to /po. */}
-        {SHOW_ADVANCED && (
-          <Route
-            path="/analyze"
-            element={
-              <ClientSessionProvider>
-                <DashboardAppLayout>
-                  <AnalyzeFlow />
-                </DashboardAppLayout>
-              </ClientSessionProvider>
-            }
-          />
-        )}
 
         <Route
           path="*"
