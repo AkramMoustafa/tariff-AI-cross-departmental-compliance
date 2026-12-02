@@ -7,8 +7,9 @@ export default function Footer() {
     <footer
       style={{
         borderTop: "1px solid var(--nomi-rule)",
-        paddingTop: "3.5rem",
+        paddingTop: "4rem",
         paddingBottom: "3rem",
+        background: "var(--nomi-paper)",
       }}
     >
       <div
@@ -16,18 +17,18 @@ export default function Footer() {
         style={{
           display: "flex",
           flexWrap: "wrap",
-          gap: "2.5rem",
+          gap: "3rem",
           justifyContent: "space-between",
           alignItems: "flex-start",
         }}
       >
-        <div style={{ maxWidth: "32rem" }}>
+        <div style={{ maxWidth: "34rem" }}>
           <div
             style={{
               display: "flex",
-              alignItems: "baseline",
+              alignItems: "center",
               gap: 10,
-              marginBottom: "1rem",
+              marginBottom: "1.1rem",
             }}
           >
             <span
@@ -36,44 +37,48 @@ export default function Footer() {
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
-                width: 24,
-                height: 24,
+                width: 26,
+                height: 26,
                 background: "var(--nomi-ink)",
-                color: "var(--nomi-paper)",
-                fontFamily: "var(--nomi-font-serif)",
+                color: "#ffffff",
+                fontFamily: "var(--nomi-font-sans)",
                 fontSize: 13,
+                fontWeight: 700,
                 lineHeight: 1,
+                borderRadius: "var(--nomi-radius-sm)",
+                letterSpacing: "-0.02em",
               }}
             >
               N
             </span>
             <span
               style={{
-                fontFamily: "var(--nomi-font-serif)",
-                fontSize: "1.05rem",
-                letterSpacing: "0.02em",
+                fontFamily: "var(--nomi-font-sans)",
+                fontSize: "1.02rem",
+                fontWeight: 650,
+                letterSpacing: "-0.015em",
+                color: "var(--nomi-ink)",
               }}
             >
-              NomiAI
+              Nomi
             </span>
           </div>
 
           <p
             style={{
-              fontFamily: "var(--nomi-font-serif)",
-              fontStyle: "italic",
-              fontSize: "1.05rem",
-              lineHeight: 1.5,
-              color: "var(--nomi-ink-muted)",
-              marginBottom: "1.25rem",
+              fontSize: "1.02rem",
+              lineHeight: 1.55,
+              color: "var(--nomi-ink-secondary)",
+              marginBottom: "1.5rem",
+              fontWeight: 500,
             }}
           >
-            Know the landed cost before the PO is signed.
+            Your AI employee for supply chain operations.
           </p>
 
           <p
             style={{
-              fontSize: "0.82rem",
+              fontSize: "0.8rem",
               color: "var(--nomi-ink-faint)",
             }}
           >
@@ -85,14 +90,11 @@ export default function Footer() {
           style={{
             display: "flex",
             flexDirection: "column",
-            gap: "0.6rem",
+            gap: "0.7rem",
             fontSize: "0.9rem",
           }}
         >
-          <span
-            className="nomi-eyebrow"
-            style={{ marginBottom: "0.5rem" }}
-          >
+          <span className="nomi-eyebrow" style={{ marginBottom: "0.5rem" }}>
             Elsewhere
           </span>
           <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
@@ -110,18 +112,16 @@ export default function Footer() {
           style={{
             display: "flex",
             flexDirection: "column",
-            gap: "0.6rem",
+            gap: "0.7rem",
             fontSize: "0.9rem",
           }}
         >
-          <span
-            className="nomi-eyebrow"
-            style={{ marginBottom: "0.5rem" }}
-          >
+          <span className="nomi-eyebrow" style={{ marginBottom: "0.5rem" }}>
             Contact
           </span>
           <a href="mailto:sales@nomioc.com">sales@nomioc.com</a>
           <a href="/signin">Sign in</a>
+          <a href="/pricing">Pricing</a>
         </div>
       </div>
     </footer>

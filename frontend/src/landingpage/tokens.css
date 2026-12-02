@@ -1,37 +1,53 @@
 /* Design tokens, scoped to the landing page.
    Change a value here and it propagates everywhere. */
 
-@import url("https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300..900;1,8..60,300..900&family=Inter:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
 
 .nomi-landing {
-  /* Palette */
-  --nomi-paper: #f7f3ec;
-  --nomi-paper-alt: #ffffff;
-  --nomi-ink: #141414;
-  --nomi-ink-muted: #5e5a50;
-  --nomi-ink-faint: #9a9385;
-  --nomi-rule: #d7d0c2;
-  --nomi-rule-strong: #b8af9c;
-  --nomi-accent: #1a4a3c;
-  --nomi-accent-hover: #133629;
-  --nomi-accent-faint: rgba(26, 74, 60, 0.08);
+  /* Palette — light surface, deep navy ink, subtle enterprise green */
+  --nomi-paper: #ffffff;
+  --nomi-paper-alt: #f7f8fb;
+  --nomi-paper-elevated: #ffffff;
+  --nomi-ink: #0b1e3f;
+  --nomi-ink-secondary: #1f2c47;
+  --nomi-ink-muted: #5b6478;
+  --nomi-ink-faint: #8b93a3;
+  --nomi-rule: #e6e9f0;
+  --nomi-rule-strong: #cbd2de;
+  --nomi-accent: #0f6b4e;
+  --nomi-accent-hover: #0b543d;
+  --nomi-accent-soft: #e6f2ed;
+  --nomi-accent-faint: rgba(15, 107, 78, 0.08);
 
-  /* Risk — only used inside the product mockup */
-  --nomi-risk-low: #2f8f5f;
-  --nomi-risk-low-bg: rgba(47, 143, 95, 0.1);
-  --nomi-risk-medium: #b8862b;
-  --nomi-risk-medium-bg: rgba(184, 134, 43, 0.12);
-  --nomi-risk-high: #b04438;
-  --nomi-risk-high-bg: rgba(176, 68, 56, 0.1);
+  /* Risk — only used inside the product mockup for status semantics */
+  --nomi-risk-low: #0f6b4e;
+  --nomi-risk-low-bg: rgba(15, 107, 78, 0.1);
+  --nomi-risk-medium: #a9741a;
+  --nomi-risk-medium-bg: rgba(169, 116, 26, 0.12);
+  --nomi-risk-high: #b43a2c;
+  --nomi-risk-high-bg: rgba(180, 58, 44, 0.1);
 
-  /* Fonts */
-  --nomi-font-serif: "Source Serif 4", "Source Serif Pro", "Iowan Old Style",
-    Georgia, serif;
+  /* Fonts — single-family system, Inter only */
   --nomi-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
     Roboto, sans-serif;
+  --nomi-font-mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas,
+    monospace;
+
+  /* Radius */
+  --nomi-radius-sm: 6px;
+  --nomi-radius-md: 10px;
+  --nomi-radius-lg: 14px;
+  --nomi-radius-pill: 999px;
+
+  /* Elevation */
+  --nomi-shadow-sm: 0 1px 2px rgba(11, 30, 63, 0.05);
+  --nomi-shadow-md: 0 4px 16px rgba(11, 30, 63, 0.06),
+    0 1px 3px rgba(11, 30, 63, 0.04);
+  --nomi-shadow-lg: 0 18px 48px rgba(11, 30, 63, 0.1),
+    0 2px 6px rgba(11, 30, 63, 0.04);
 
   /* Layout */
-  --nomi-max-width: 1120px;
+  --nomi-max-width: 1180px;
   --nomi-gutter: clamp(1.25rem, 4vw, 2.5rem);
 
   background: var(--nomi-paper);
@@ -44,32 +60,36 @@
   text-rendering: optimizeLegibility;
 }
 
-/* Resets inside the landing scope */
+/* Typography scoped to the landing */
 .nomi-landing h1,
 .nomi-landing h2,
 .nomi-landing h3,
 .nomi-landing h4 {
-  font-family: var(--nomi-font-serif);
-  font-weight: 400;
+  font-family: var(--nomi-font-sans);
   color: var(--nomi-ink);
-  letter-spacing: -0.01em;
   margin: 0;
-}
-
-.nomi-landing h1 {
-  font-size: clamp(2.4rem, 5.6vw, 4.5rem);
-  line-height: 1.05;
   letter-spacing: -0.02em;
 }
 
+.nomi-landing h1 {
+  font-size: clamp(2.6rem, 5.8vw, 4.5rem);
+  line-height: 1.04;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
 .nomi-landing h2 {
-  font-size: clamp(1.75rem, 3.2vw, 2.6rem);
-  line-height: 1.15;
+  font-size: clamp(1.9rem, 3.4vw, 2.75rem);
+  line-height: 1.12;
+  font-weight: 650;
+  letter-spacing: -0.025em;
 }
 
 .nomi-landing h3 {
   font-size: 1.25rem;
   line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
 .nomi-landing p {
@@ -77,17 +97,16 @@
 }
 
 .nomi-landing a {
-  color: var(--nomi-accent);
+  color: var(--nomi-ink);
   text-decoration: none;
-  border-bottom: 1px solid transparent;
-  transition: border-color 0.2s ease;
+  transition: color 0.15s ease;
 }
 
 .nomi-landing a:hover {
-  border-bottom-color: var(--nomi-accent);
+  color: var(--nomi-accent);
 }
 
-/* Shared primitives */
+/* Primitives */
 .nomi-container {
   max-width: var(--nomi-max-width);
   margin: 0 auto;
@@ -97,15 +116,11 @@
 
 .nomi-eyebrow {
   font-family: var(--nomi-font-sans);
-  font-size: 0.75rem;
-  font-weight: 500;
+  font-size: 0.78rem;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--nomi-ink-muted);
-}
-
-.nomi-serif {
-  font-family: var(--nomi-font-serif);
+  letter-spacing: 0.12em;
+  color: var(--nomi-accent);
 }
 
 .nomi-rule {
@@ -114,47 +129,61 @@
   margin: 0;
 }
 
+/* Buttons */
 .nomi-btn-primary {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
-  padding: 0.75rem 1.4rem;
-  background: var(--nomi-accent);
-  color: #fff;
+  padding: 0.75rem 1.25rem;
+  background: var(--nomi-ink);
+  color: #ffffff;
   font-family: var(--nomi-font-sans);
   font-size: 0.9375rem;
-  font-weight: 500;
-  letter-spacing: 0;
-  border: 1px solid var(--nomi-accent);
-  border-radius: 0;
+  font-weight: 550;
+  letter-spacing: -0.005em;
+  border: 1px solid var(--nomi-ink);
+  border-radius: var(--nomi-radius-md);
   cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease;
+  transition: background 0.15s ease, border-color 0.15s ease,
+    transform 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: var(--nomi-shadow-sm);
 }
 
 .nomi-btn-primary:hover {
-  background: var(--nomi-accent-hover);
-  border-color: var(--nomi-accent-hover);
+  background: #142a56;
+  border-color: #142a56;
+  transform: translateY(-1px);
+  box-shadow: var(--nomi-shadow-md);
+}
+
+.nomi-btn-primary:active {
+  transform: translateY(0);
+  box-shadow: var(--nomi-shadow-sm);
 }
 
 .nomi-btn-ghost {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
-  padding: 0.75rem 1.4rem;
+  padding: 0.75rem 1.25rem;
   background: transparent;
   color: var(--nomi-ink);
   font-family: var(--nomi-font-sans);
   font-size: 0.9375rem;
-  font-weight: 500;
-  border: 1px solid var(--nomi-ink);
-  border-radius: 0;
+  font-weight: 550;
+  letter-spacing: -0.005em;
+  border: 1px solid var(--nomi-rule-strong);
+  border-radius: var(--nomi-radius-md);
   cursor: pointer;
-  transition: background 0.2s ease;
+  transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 .nomi-btn-ghost:hover {
-  background: var(--nomi-ink);
-  color: var(--nomi-paper);
+  background: var(--nomi-paper-alt);
+  border-color: var(--nomi-ink);
+  color: var(--nomi-ink);
 }
 
 /* Reduced motion */

@@ -2,19 +2,19 @@ import { motion } from "framer-motion";
 
 const POINTS = [
   {
-    numeral: "I",
+    kicker: "01",
     title: "The HS code was wrong.",
     body: "A misclassified line triggers the wrong duty rate. The surprise shows up at customs, not in procurement.",
   },
   {
-    numeral: "II",
-    title: "A Chapter 99 surcharge was missed.",
-    body: "Section 301, Section 232, IEEPA. Each one adds 10 to 50 percent on top of the base duty. Spreadsheets miss them.",
+    kicker: "02",
+    title: "A supplier slipped through the screen.",
+    body: "OFAC additions, country risk shifts, and ownership changes move constantly. Static spreadsheets miss them until the shipment is already on the water.",
   },
   {
-    numeral: "III",
-    title: "Freight and insurance were an afterthought.",
-    body: "The invoice is not the landed cost. By the time the figures reconcile, the margin has already been given away.",
+    kicker: "03",
+    title: "A Chapter 99 surcharge was missed.",
+    body: "Section 301, Section 232, IEEPA, reciprocal tariffs — each stacks 10–50% on top of the base duty. Spreadsheets forget half of them.",
   },
 ];
 
@@ -23,58 +23,67 @@ export default function CompliancePainPoints() {
     <section style={{ paddingTop: "7rem", paddingBottom: "7rem" }}>
       <div className="nomi-container">
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.6 }}
-          style={{ maxWidth: "40ch", marginBottom: "3.5rem" }}
+          transition={{ duration: 0.55 }}
+          style={{ maxWidth: "46ch", marginBottom: "3.5rem" }}
         >
-          <p className="nomi-eyebrow" style={{ marginBottom: "1rem" }}>
-            Three ways the invoice lies
+          <p className="nomi-eyebrow" style={{ marginBottom: "0.9rem" }}>
+            What slips through today
           </p>
-          <h2>The duty on the PO is almost never what the invoice says.</h2>
+          <h2>Three ways the PO you signed isn't the one that lands.</h2>
         </motion.div>
-
-        <hr className="nomi-rule" />
 
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-            gap: 0,
+            gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+            gap: "1.25rem",
           }}
         >
           {POINTS.map((p, i) => (
             <motion.article
-              key={p.numeral}
-              initial={{ opacity: 0, y: 16 }}
+              key={p.kicker}
+              initial={{ opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.55, delay: i * 0.08 }}
+              transition={{ duration: 0.5, delay: i * 0.06 }}
               style={{
-                padding: "2.5rem 2rem 2.5rem 0",
-                borderRight:
-                  i < POINTS.length - 1 ? "1px solid var(--nomi-rule)" : "none",
-                marginLeft: i === 0 ? 0 : "2rem",
-                marginRight: i < POINTS.length - 1 ? 0 : 0,
+                padding: "1.75rem",
+                background: "var(--nomi-paper)",
+                border: "1px solid var(--nomi-rule)",
+                borderRadius: "var(--nomi-radius-lg)",
+                boxShadow: "var(--nomi-shadow-sm)",
+                transition: "border-color 0.2s ease, box-shadow 0.2s ease",
               }}
+              whileHover={{ y: -2 }}
             >
               <div
                 style={{
-                  fontFamily: "var(--nomi-font-serif)",
-                  fontStyle: "italic",
-                  fontSize: "1.1rem",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  width: 36,
+                  height: 36,
+                  borderRadius: "var(--nomi-radius-sm)",
+                  background: "var(--nomi-accent-soft)",
                   color: "var(--nomi-accent)",
+                  fontFamily: "var(--nomi-font-sans)",
+                  fontSize: "0.85rem",
+                  fontWeight: 650,
+                  letterSpacing: "0.02em",
                   marginBottom: "1.25rem",
                 }}
               >
-                {p.numeral}.
+                {p.kicker}
               </div>
               <h3
                 style={{
-                  fontSize: "1.35rem",
-                  lineHeight: 1.25,
-                  marginBottom: "0.75rem",
+                  fontSize: "1.2rem",
+                  lineHeight: 1.3,
+                  marginBottom: "0.6rem",
+                  color: "var(--nomi-ink)",
                 }}
               >
                 {p.title}
@@ -82,8 +91,8 @@ export default function CompliancePainPoints() {
               <p
                 style={{
                   color: "var(--nomi-ink-muted)",
-                  fontSize: "0.98rem",
-                  lineHeight: 1.65,
+                  fontSize: "0.95rem",
+                  lineHeight: 1.6,
                 }}
               >
                 {p.body}
