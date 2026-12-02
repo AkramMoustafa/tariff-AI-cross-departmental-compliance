@@ -26,9 +26,7 @@ from src.api.supplier_intelligence.supplier_intelligence import router as suppli
 
 import asyncio
 import json
-import websockets
 import socket
-import pyodbc
 import math
 import logging
 logger = logging.getLogger(__name__)
