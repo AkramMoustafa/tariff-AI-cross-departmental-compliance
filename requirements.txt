@@ -18,6 +18,7 @@ langgraph
 requests
 sqlalchemy
 psycopg2-binary
+psycopg[binary]
 python-multipart
 PyPDF2
 pdfplumber
