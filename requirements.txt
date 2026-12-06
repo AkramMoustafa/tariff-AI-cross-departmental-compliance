@@ -1,9 +1,7 @@
-torch
 numpy
 pandas
 scikit-learn==1.6.1  # src/ml/action_model.pkl was saved with 1.6.1
 joblib
-matplotlib
 
 fastapi
 uvicorn

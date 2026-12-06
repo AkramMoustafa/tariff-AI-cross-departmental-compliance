@@ -3,7 +3,6 @@ from sqlalchemy.orm import Session
 from src.api.db import SessionLocal
 from src.api.models import MetalPrice, ForexRate, EnergyPrice
 import pandas as pd
-import torch
 # from chronos import ChronosPipeline
 import os
 
